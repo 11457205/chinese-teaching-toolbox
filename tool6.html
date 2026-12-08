@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 6：【進階自創 A】焦點結構「是……的」語序訓練器</title>
+    <style>
+        :root { --primary: #d97706; --bg: #fffbeb; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #fde68a; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .back-btn:hover { background: var(--primary); color: white; }
+        .badge { background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+
+        /* 語法痛點速查卡 */
+        .rule-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .rule-card { background: #fefce8; border: 2px solid #fde047; border-radius: 12px; padding: 16px; cursor: pointer; transition: 0.2s; }
+        .rule-card:hover { transform: translateY(-3px); box-shadow: 0 4px 12px rgba(217,119,6,0.15); }
+        .rule-card h3 { margin: 0 0 6px 0; color: #b45309; font-size: 1.1rem; }
+
+        /* 互動任務區 */
+        .task-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 24px; margin-bottom: 20px; }
+        .progress-pills { display: flex; gap: 8px; margin-bottom: 15px; }
+        .pill { padding: 6px 14px; border-radius: 20px; background: #e2e8f0; font-weight: bold; cursor: pointer; }
+        .pill.active { background: var(--primary); color: white; }
+
+        .context-prompt { background: #fef3c7; padding: 12px 18px; border-radius: 10px; border-left: 5px solid var(--primary); margin-bottom: 18px; font-weight: bold; color: #78350f; }
+        .drop-zone { min-height: 58px; background: white; border: 2px dashed #d97706; border-radius: 10px; padding: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+        .tile-bank { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .word-tile { background: #1e293b; color: white; padding: 10px 18px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; user-select: none; transition: 0.15s; }
+        .word-tile:hover { background: #334155; transform: scale(1.03); }
+        .word-tile.used { opacity: 0.25; pointer-events: none; }
+        .word-tile.placed { background: var(--primary); }
+
+        .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-submit { background: #16a34a; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .btn-reset { background: #64748b; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .btn-speak { background: #0284c7; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+
+        .diagnosis { margin-top: 18px; padding: 16px; border-radius: 10px; font-weight: bold; display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <span class="badge">進階自創工具 A｜語法痛點突破</span>
+            <h1 style="margin:5px 0 0 0; font-size:1.45rem;">🎯 「是……的」焦點定位與偏誤診斷器</h1>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <!-- 點擊查看規則卡片 -->
+    <div class="rule-cards">
+        <div class="rule-card" onclick="alert('【規則 1：焦點定位】\n「是」必須緊跟在你想強調的資訊前面！\n✅ 我的學費「是公司」替我付的。（強調誰付錢）\n❌ *我的學費公司是替我付的。')">
+            <h3>💡 痛點 1：「是」該放哪裡？（點擊看解析）</h3>
+            <p style="margin:0; font-size:0.9rem;">永遠放在「最想強調的重點（人、時間、方式）」正前方！</p>
+        </div>
+        <div class="rule-card" onclick="alert('【規則 2：句尾用「的」不用「了」】\n「是……的」描述已知事實的細節，句尾必須用「的」！\n✅ 大概兩年，是公司決定的。\n❌ *大概兩年，是公司決定了。')">
+            <h3>💡 痛點 2：為什麼不能用「了」？（點擊看解析）</h3>
+            <p style="margin:0; font-size:0.9rem;">強調已發生事件的背景細節時，句尾只能用「的」！</p>
+        </div>
+        <div class="rule-card" onclick="alert('【規則 3：介詞「替」的位置】\n結構：A 替 B + 動詞（A 幫 B 做某事）\n✅ 公司「替我」付學費。\n❌ *公司付學費替我。')">
+            <h3>💡 痛點 3：「替」的語序怎麼排？（點擊看解析）</h3>
+            <p style="margin:0; font-size:0.9rem;">「替＋對象」必須放在主要動詞「付」的前面！</p>
+        </div>
+    </div>
+
+    <!-- 互動句型重組區 -->
+    <div class="task-box">
+        <div class="progress-pills" id="pillNav"></div>
+        <div class="context-prompt" id="contextPrompt"></div>
+        
+        <div style="font-size:0.9rem; color:#64748b; margin-bottom:6px;">👇 點擊下方黑色詞塊依序組句（點擊上方橘色詞塊可退回）：</div>
+        <div class="drop-zone" id="dropZone"></div>
+        <div class="tile-bank" id="tileBank"></div>
+
+        <div class="btn-row">
+            <button class="btn-submit" onclick="diagnose()">🩺 提交並進行語法診斷</button>
+            <button class="btn-reset" onclick="resetCurrent()">🔄 清空重排</button>
+            <button class="btn-speak" onclick="speakAnswer()">🔊 聽標準句發音</button>
+        </div>
+
+        <div class="diagnosis" id="diagnosisBox"></div>
+    </div>
+</div>
+
+<script>
+const tasks = [
+    {
+        title: "關卡 1：強調施事者（誰付學費）",
+        context: "情境：安同問田中怎麼付學費，田中強調「公司」幫他付。",
+        tiles: ["我的學費", "是", "公司", "替我", "付的。"],
+        answer: "我的學費是公司替我付的。",
+        successMsg: "✅ 完美！你精準把「是」放在焦點「公司」前面，且正確使用「替我付」與句尾「的」！",
+        tips: "檢查重點：① 主語「我的學費」在最前面 → ②「是」放在「公司」前面 → ③「替我」在「付的」前面。"
+    },
+    {
+        title: "關卡 2：強調決定者（誰決定學兩年）",
+        context: "情境：田中說明他學兩年中文的計畫不是自己決定的，而是「公司」決定的。",
+        tiles: ["大概兩年，", "是", "公司", "決定的。"],
+        answer: "大概兩年，是公司決定的。",
+        successMsg: "✅ 太棒了！「是公司決定的」正確強調了決策者，沒有誤用成「決定了」！",
+        tips: "檢查重點：先說時間「大概兩年，」，再用「是＋公司＋決定的。」點出決定的人。"
+    },
+    {
+        title: "關卡 3：強調交通方式（怎麼來臺灣）",
+        context: "情境：同學問安同怎麼來臺灣念書，安同強調「坐飛機」來的。",
+        tiles: ["安同", "是", "坐飛機", "來臺灣", "念書的。"],
+        answer: "安同是坐飛機來臺灣念書的。",
+        successMsg: "✅ 語序完全正確！「是」緊跟在交通方式「坐飛機」前面，句尾加上「的」！",
+        tips: "檢查重點：主語「安同」＋「是」＋方式「坐飛機」＋動作「來臺灣念書」＋「的」。"
+    },
+    {
+        title: "關卡 4：介詞「替」的綜合應用",
+        context: "情境：田中今天要上班不能去語言中心，同學幫他向老師請假。",
+        tiles: ["今天的假", "是", "同學", "替田中", "請的。"],
+        answer: "今天的假是同學替田中請的。",
+        successMsg: "✅ 滿分過關！這題結合了「是……的」與「替＋人＋動詞」，結構非常道地！",
+        tips: "檢查重點：主題「今天的假」＋「是」＋「同學」＋「替田中」＋「請的。」"
+    }
+];
+
+let curIdx = 0;
+let chosen = [];
+
+function init() {
+    const nav = document.getElementById('pillNav');
+    tasks.forEach((t, i) => {
+        const p = document.createElement('div');
+        p.className = 'pill' + (i === 0 ? ' active' : '');
+        p.textContent = t.title;
+        p.onclick = () => loadTask(i);
+        nav.appendChild(p);
+    });
+    loadTask(0);
+}
+
+function loadTask(idx) {
+    curIdx = idx;
+    document.querySelectorAll('.pill').forEach((p, i) => p.classList.toggle('active', i === idx));
+    document.getElementById('contextPrompt').textContent = tasks[idx].context;
+    resetCurrent();
+}
+
+function resetCurrent() {
+    chosen = [];
+    document.getElementById('diagnosisBox').style.display = 'none';
+    const bank = document.getElementById('tileBank');
+    const zone = document.getElementById('dropZone');
+    bank.innerHTML = '';
+    zone.innerHTML = '';
+
+    const shuffled = tasks[curIdx].tiles.map((text, id) => ({ text, id })).sort(() => Math.random() - 0.5);
+    shuffled.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'word-tile';
+        el.textContent = item.text;
+        el.id = 'bank-' + item.id;
+        el.onclick = () => pickTile(item);
+        bank.appendChild(el);
+    });
+}
+
+function pickTile(item) {
+    if (chosen.find(c => c.id === item.id)) return;
+    chosen.push(item);
+    document.getElementById('bank-' + item.id).classList.add('used');
+    renderZone();
+}
+
+function unpickTile(id) {
+    chosen = chosen.filter(c => c.id !== id);
+    document.getElementById('bank-' + id).classList.remove('used');
+    renderZone();
+}
+
+function renderZone() {
+    const zone = document.getElementById('dropZone');
+    zone.innerHTML = '';
+    chosen.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'word-tile placed';
+        el.textContent = item.text;
+        el.onclick = () => unpickTile(item.id);
+        zone.appendChild(el);
+    });
+}
+
+function diagnose() {
+    const userSentence = chosen.map(c => c.text).join('');
+    const target = tasks[curIdx].answer;
+    const box = document.getElementById('diagnosisBox');
+    box.style.display = 'block';
+
+    if (userSentence === target) {
+        box.style.background = '#dcfce7';
+        box.style.color = '#166534';
+        box.innerHTML = tasks[curIdx].successMsg;
+    } else {
+        box.style.background = '#fee2e2';
+        box.style.color = '#991b1b';
+        let specificError = "";
+        if (userSentence.indexOf('是') > userSentence.indexOf('替')) {
+            specificError = "⚠️ 診斷發現：「是」的位置太後面了，應該放在強調對象的前面！";
+        } else if (!userSentence.endsWith('的。') && userSentence.length > 0) {
+            specificError = "⚠️ 診斷發現：「的。」必須放在整個句子的最後面收尾！";
+        } else {
+            specificError = "⚠️ 語序還不對哦！";
+        }
+        box.innerHTML = `${specificError}<br><span style="font-weight:normal; font-size:0.95rem;">💡 提示：${tasks[curIdx].tips}</span>`;
+    }
+}
+
+function speakAnswer() {
+    if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(tasks[curIdx].answer);
+        u.lang = 'zh-TW';
+        window.speechSynthesis.speak(u);
+    }
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 3：生詞視覺表徵圖卡與看圖配對器</title>
+    <style>
+        :root { --primary: #e11d48; --bg: #fff1f2; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ffe4e6; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .back-btn:hover { background: var(--primary); color: white; }
+
+        /* 8張視覺表徵圖卡網格 */
+        .visual-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 25px; }
+        .v-card { border: 2px solid #fecdd3; border-radius: 14px; padding: 18px; text-align: center; cursor: pointer; transition: 0.2s; background: #fff; }
+        .v-card:hover, .v-card.active { border-color: var(--primary); background: #fff1f2; transform: translateY(-4px); box-shadow: 0 6px 15px rgba(225,29,72,0.15); }
+        .v-icon { font-size: 3.2rem; margin-bottom: 8px; display: block; }
+        .v-word { font-size: 1.35rem; font-weight: bold; color: #881337; }
+        .v-py { font-size: 0.9rem; color: #64748b; }
+
+        /* 點擊圖卡後的解析區 */
+        .explain-panel { background: #881337; color: white; padding: 22px; border-radius: 14px; margin-bottom: 25px; }
+        .explain-panel h3 { margin: 0 0 8px 0; color: #fda4af; font-size: 1.3rem; }
+
+        /* 看圖選詞挑戰 */
+        .game-box { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 22px; text-align: center; }
+        .game-opt { background: white; border: 2px solid #cbd5e1; padding: 10px 22px; margin: 6px; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+        .game-opt:hover { border-color: var(--primary); color: var(--primary); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">🎨 生詞示意表徵圖卡與看圖選詞訓練</h1>
+            <span style="color:#64748b; font-size:0.9rem;">點選下方任一張視覺表徵圖卡，直接查看圖像記憶法與課文例句</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <div class="visual-grid" id="visualGrid"></div>
+
+    <div class="explain-panel" id="explainPanel"></div>
+
+    <div class="game-box">
+        <h3 style="margin-top:0; color:#0f172a;">🎯 看圖表徵選詞測驗</h3>
+        <div id="gameVisual" style="font-size:3.5rem; margin:10px 0;"></div>
+        <p id="gameDesc" style="font-weight:bold; color:#475569; margin-bottom:15px;"></p>
+        <div id="gameOptions"></div>
+        <div id="gameResult" style="margin-top:15px; font-weight:bold; font-size:1.05rem;"></div>
+    </div>
+</div>
+
+<script>
+const cards = [
+    { icon: "🏆💰🎓", word: "獎學金", py: "jiǎng xué jīn", desc: "優秀成績獎盃 ＋ 學費補助金額", note: "視覺表徵：用「獎盃＋金錢＋學士帽」讓外籍生一眼區分「獎學金」與一般「薪水」。", ex: "安同有獎學金，要是成績不好就沒獎學金了。" },
+    { icon: "🧾🏫💵", word: "學費", py: "xué fèi", desc: "學校註冊收據 ＋ 繳交現金", note: "視覺表徵：結合「學校建築與帳單收據」，建立『上學必須支付的費用』語義連結。", ex: "我的學費是公司替我付的。" },
+    { icon: "🏢➡️💰➡️🏫", word: "替", py: "tì", desc: "公司（A）代替員工（B）付錢給學校（C）", note: "視覺表徵：介詞「替」最難用文字解釋，透過「A → B → C」的動作方向圖示，學生一秒看懂誰幫誰做！", ex: "公司替田中付了兩年的學費。" },
+    { icon: "💼➕📚😫", word: "累", py: "lèi", desc: "白天上班公事包 ＋ 晚上念書課本 ＝ 疲憊流汗", note: "視覺表徵：呈現雙重任務疊加造成的身心疲倦感。", ex: "我又要上班，又要念書，真的很累。" },
+    { icon: "🗺️1️⃣➡️4️⃣", word: "計畫", py: "jì huà", desc: "未來 5 年學習路線圖（1年語言＋4年大學）", note: "視覺表徵：用地圖與階段箭頭將抽象的「計畫」時間化、空間化。", ex: "你計畫在臺灣學多久的中文？" },
+    { icon: "💸⏳", word: "花", py: "huā", desc: "飛走的鈔票（花錢）＋ 流逝的沙漏（花時間）", note: "視覺表徵：同時展示金錢與時間的消耗，幫助學習者掌握「花錢／花時間」兩大核心搭配。", ex: "念五年大學得花不少錢！" },
+    { icon: "🇹🇼🗣️🏫", word: "語言中心", py: "yǔ yán zhōng xīn", desc: "在臺灣學習華語對話的專門學校", note: "視覺表徵：結合臺灣地標、對話氣泡與校園，建立文化沉浸概念。", ex: "我先在語言中心念一年中文。" },
+    { icon: "💪🔥😊", word: "加油", py: "jiā yóu", desc: "握拳打氣 ＋ 充滿能量的鼓勵手勢", note: "視覺表徵：透過肢體語言（握拳微笑）傳達華人文化中最具代表性的鼓勵表達。", ex: "學中文不容易，我們一起加油吧！" }
+];
+
+let gameIdx = 0;
+
+function initCards() {
+    const grid = document.getElementById('visualGrid');
+    cards.forEach((c, idx) => {
+        const div = document.createElement('div');
+        div.className = 'v-card' + (idx === 0 ? ' active' : '');
+        div.innerHTML = `
+            <span class="v-icon">${c.icon}</span>
+            <div class="v-word">${c.word}</div>
+            <div class="v-py">${c.py}</div>
+        `;
+        div.onclick = () => selectCard(idx);
+        grid.appendChild(div);
+    });
+    selectCard(0);
+    loadGame(0);
+}
+
+function selectCard(idx) {
+    document.querySelectorAll('.v-card').forEach((el, i) => el.classList.toggle('active', i === idx));
+    const c = cards[idx];
+    document.getElementById('explainPanel').innerHTML = `
+        <h3>${c.icon} ${c.word}（${c.py}）— ${c.desc}</h3>
+        <p style="margin:8px 0;">${c.note}</p>
+        <p style="margin:0; color:#fde047;"><strong>📖 課文例句：</strong>${c.ex}</p>
+    `;
+}
+
+function loadGame(idx) {
+    gameIdx = idx % cards.length;
+    const target = cards[gameIdx];
+    document.getElementById('gameVisual').textContent = target.icon;
+    document.getElementById('gameDesc').textContent = `情境提示：${target.desc}`;
+    document.getElementById('gameResult').textContent = '';
+
+    // 隨機挑3個選項
+    let pool = [target.word];
+    while (pool.length < 4) {
+        let rand = cards[Math.floor(Math.random() * cards.length)].word;
+        if (!pool.includes(rand)) pool.push(rand);
+    }
+    pool.sort(() => Math.random() - 0.5);
+
+    const optDiv = document.getElementById('gameOptions');
+    optDiv.innerHTML = '';
+    pool.forEach(w => {
+        const btn = document.createElement('button');
+        btn.className = 'game-opt';
+        btn.textContent = w;
+        btn.onclick = () => {
+            const res = document.getElementById('gameResult');
+            if (w === target.word) {
+                res.style.color = '#16a34a';
+                res.innerHTML = `🎉 答對了！這張圖表徵的就是「${target.word}」！ <button onclick="loadGame(${gameIdx + 1})" style="margin-left:10px; padding:5px 12px; background:#e11d48; color:white; border:none; border-radius:6px; cursor:pointer;">下一題 ➡</button>`;
+            } else {
+                res.style.color = '#dc2626';
+                res.textContent = `❌ 不對哦，再看看圖示裡的線索！`;
+            }
+        };
+        optDiv.appendChild(btn);
+    });
+}
+
+initCards();
+</script>
+</body>
+</html>

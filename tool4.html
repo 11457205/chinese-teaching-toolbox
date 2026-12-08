@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 4：國教院等級比對與生詞互動閃卡</title>
+    <style>
+        :root { --primary: #0284c7; --bg: #f0f9ff; --card: #ffffff; --text: #0f172a; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.7; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e0f2fe; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; transition: 0.2s; }
+        .back-btn:hover { background: var(--primary); color: white; }
+        .ext-link { text-decoration: none; background: #0f172a; color: white; padding: 8px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; }
+        .ext-link:hover { background: #334155; }
+        .legend { display: flex; gap: 12px; margin-bottom: 15px; flex-wrap: wrap; font-size: 0.9rem; }
+        .tag { padding: 3px 10px; border-radius: 20px; font-weight: bold; }
+        .lv1 { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .lv2 { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+        .lv3 { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        
+        /* 互動課文區 */
+        .dialogue-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; font-size: 1.15rem; margin-bottom: 20px; }
+        .word-btn { display: inline-block; padding: 2px 6px; margin: 2px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.15s; border-bottom: 2px solid transparent; }
+        .word-btn:hover { transform: translateY(-2px); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        .word-btn.active { outline: 3px solid #0284c7; }
+
+        /* 即時解析面板 */
+        .inspector { background: #e0f2fe; border-left: 6px solid var(--primary); padding: 18px 22px; border-radius: 10px; margin-bottom: 30px; min-height: 90px; }
+        .inspector h3 { margin: 0 0 8px 0; color: #0369a1; display: flex; align-items: center; gap: 10px; }
+
+        /* 閃卡區 */
+        .flashcard-section { text-align: center; border-top: 2px dashed #cbd5e1; padding-top: 25px; }
+        .flashcard { width: 100%; max-width: 480px; height: 240px; margin: 15px auto; perspective: 1000px; cursor: pointer; }
+        .card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flashcard.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; box-shadow: 0 6px 18px rgba(0,0,0,0.1); }
+        .card-front { background: linear-gradient(135deg, #0284c7, #38bdf8); color: white; }
+        .card-front .hanzi { font-size: 3rem; font-weight: bold; margin-bottom: 8px; }
+        .card-back { background: white; color: #1e293b; border: 3px solid #0284c7; transform: rotateY(180deg); }
+        .controls { display: flex; justify-content: center; gap: 15px; margin-top: 15px; }
+        .ctrl-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .ctrl-btn:hover { background: #0369a1; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">📚 教材詞彙 TBCL 等級比對與互動閃卡</h1>
+            <span style="color:#64748b; font-size:0.9rem;">點擊課文中的色塊生詞，立即查看國教院分級與白話釋義</span>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a href="https://coct.naer.edu.tw/TBCL/" target="_blank" class="ext-link">🔗 國教院 TBCL 官網</a>
+            <a href="index.html" class="back-btn">← 返回首頁</a>
+        </div>
+    </div>
+
+    <div class="legend">
+        <span><strong>國教院臺灣華語文能力基準 (TBCL) 等級圖例：</strong></span>
+        <span class="tag lv1">第 1 級（基礎入門）</span>
+        <span class="tag lv2">第 2 級（初級核心）</span>
+        <span class="tag lv3">第 3 級（進階擴充）</span>
+    </div>
+
+    <!-- 互動課文區 -->
+    <div class="dialogue-box" id="dialogueBox"></div>
+
+    <!-- 點擊後立即顯示解釋 -->
+    <div class="inspector" id="inspector">
+        <h3>👆 請點擊上方課文中的任一色塊生詞</h3>
+        <p style="margin:0; color:#334155;">系統將自動顯示該生詞的國教院 TBCL 能力分級、漢語拼音、詞性與教學例句。</p>
+    </div>
+
+    <!-- 互動閃卡區 -->
+    <div class="flashcard-section">
+        <h2 style="margin:0 0 5px 0; font-size:1.3rem;">🃏 目標生詞翻轉閃卡 (Flashcards)</h2>
+        <p style="margin:0; color:#64748b; font-size:0.9rem;">點擊卡片可翻面查看拼音、等級與例句（共 18 詞）</p>
+        
+        <div class="flashcard" id="flashcard" onclick="this.classList.toggle('flipped')">
+            <div class="card-inner">
+                <div class="card-front">
+                    <div id="fcLevel" class="tag lv2" style="margin-bottom:10px;">TBCL 第 2 級</div>
+                    <div class="hanzi" id="fcWord">計畫</div>
+                    <div style="font-size:0.9rem; opacity:0.9;">（點擊卡片翻面看解釋）</div>
+                </div>
+                <div class="card-back">
+                    <div id="fcPinyin" style="font-size:1.3rem; font-weight:bold; color:#0284c7;">jì huà</div>
+                    <div id="fcPos" style="color:#64748b; font-size:0.95rem; margin-bottom:8px;">名詞 / 動詞 (Plan)</div>
+                    <div id="fcDef" style="font-weight:bold; margin-bottom:8px;">打算做的事情或事前安排的步驟。</div>
+                    <div id="fcEx" style="font-size:0.9rem; background:#f1f5f9; padding:8px 12px; border-radius:6px;">例句：你計畫在臺灣學多久的中文？</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="ctrl-btn" onclick="prevCard()">⬅ 上一個</button>
+            <span id="cardCounter" style="font-weight:bold; align-self:center;">1 / 18</span>
+            <button class="ctrl-btn" onclick="nextCard()">下一個 ➡</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const vocabDB = [
+    { word: "計畫", pinyin: "jì huà", level: "第 2 級", lvClass: "lv2", pos: "N / V", def: "事前安排的打算或目標 (Plan)。", ex: "你計畫在臺灣學多久的中文？" },
+    { word: "年", pinyin: "nián", level: "第 1 級", lvClass: "lv1", pos: "M (量詞)", def: "時間單位，一年有十二個月 (Year)。", ex: "我打算在臺灣學五年中文。" },
+    { word: "先", pinyin: "xiān", level: "第 1 級", lvClass: "lv1", pos: "Adv", def: "表示動作順序在前面 (First)。", ex: "我先在語言中心念一年。" },
+    { word: "語言中心", pinyin: "yǔ yán zhōng xīn", level: "第 2 級", lvClass: "lv2", pos: "N", def: "大學裡專門教外國人學中文的機構 (Language Center)。", ex: "很多外國學生都在語言中心學華語。" },
+    { word: "念", pinyin: "niàn", level: "第 1 級", lvClass: "lv1", pos: "V", def: "學習、讀書 (Study / Read)。", ex: "他先念語言中心，再念大學。" },
+    { word: "再", pinyin: "zài", level: "第 1 級", lvClass: "lv1", pos: "Adv", def: "表示動作接著在後面發生 (Then / Next)。", ex: "下課以後，我們再去吃飯。" },
+    { word: "大學", pinyin: "dà xué", level: "第 1 級", lvClass: "lv1", pos: "N", def: "高中畢業後就讀的高等教育學校 (University)。", ex: "念完語言中心，他想念臺灣的大學。" },
+    { word: "需要", pinyin: "xū yào", level: "第 2 級", lvClass: "lv2", pos: "V / N", def: "應該要有、必須花費 (Need)。", ex: "學好中文需要很多時間。" },
+    { word: "花", pinyin: "huā", level: "第 2 級", lvClass: "lv2", pos: "V", def: "耗費金錢或時間 (Spend)。", ex: "在臺北生活得花不少錢。" },
+    { word: "獎學金", pinyin: "jiǎng xué jīn", level: "第 2 級", lvClass: "lv2", pos: "N", def: "發給成績優秀學生的補助金額 (Scholarship)。", ex: "我有臺灣政府給的獎學金。" },
+    { word: "成績", pinyin: "chéng jì", level: "第 2 級", lvClass: "lv2", pos: "N", def: "考試或學習的分數表現 (Grade / Score)。", ex: "要是成績不好，就沒獎學金了。" },
+    { word: "學費", pinyin: "xué fèi", level: "第 2 級", lvClass: "lv2", pos: "N", def: "上學需要繳交的費用 (Tuition fee)。", ex: "大學的學費比語言中心貴。" },
+    { word: "公司", pinyin: "gōng sī", level: "第 1 級", lvClass: "lv1", pos: "N", def: "做生意或商業運作的企業機構 (Company)。", ex: "他在一家日本公司上班。" },
+    { word: "替", pinyin: "tì", level: "第 2 級", lvClass: "lv2", pos: "Prep (介詞)", def: "代替、幫別人做某事 (For / On behalf of)。", ex: "我的學費是公司替我付的。" },
+    { word: "希望", pinyin: "xī wàng", level: "第 2 級", lvClass: "lv2", pos: "V / N", def: "心裡期待某件事發生 (Hope)。", ex: "希望我以後也可以到好公司上班。" },
+    { word: "上班", pinyin: "shàng bān", level: "第 1 級", lvClass: "lv1", pos: "V-sep", def: "到公司或工作場所工作 (Go to work)。", ex: "他每天早上九點去公司上班。" },
+    { word: "累", pinyin: "lèi", level: "第 1 級", lvClass: "lv1", pos: "Vs (狀態動詞)", def: "身體或精神感到疲倦 (Tired)。", ex: "又要上班，又要念書，真的很累。" },
+    { word: "加油", pinyin: "jiā yóu", level: "第 2 級", lvClass: "lv2", pos: "V-sep", def: "鼓勵別人繼續努力 (Keep going / Cheer up)。", ex: "學中文不容易，我們一起加油吧！" }
+];
+
+const lines = [
+    "田中：安同，你【計畫】在臺灣學多久的中文？",
+    "安同：五【年】。",
+    "田中：為什麼要這麼久的時間？",
+    "安同：我【先】在【語言中心】【念】一【年】，【再】【念】四【年】【大學】，所以【需要】五【年】。",
+    "田中：這得【花】不少錢！",
+    "安同：對，不過我有【獎學金】。要是【成績】不好，就沒【獎學金】了。你呢？",
+    "田中：我的【學費】是【公司】【替】我付的。",
+    "安同：你打算學多久呢？",
+    "田中：大概兩【年】，是【公司】決定的。",
+    "安同：【希望】我以後也可以到這麼好的【公司】【上班】。",
+    "田中：我又要【上班】，又要【念】書，真的很【累】。",
+    "安同：我們一起【加油】吧！"
+];
+
+// 渲染可點擊的課文
+const dialogueBox = document.getElementById('dialogueBox');
+lines.forEach(line => {
+    const p = document.createElement('div');
+    p.style.marginBottom = '6px';
+    const htmlLine = line.replace(/【(.*?)】/g, (match, word) => {
+        const item = vocabDB.find(v => v.word === word);
+        const lvClass = item ? item.lvClass : 'lv2';
+        return `<span class="word-btn ${lvClass}" onclick="inspectWord('${word}', this)">${word}</span>`;
+    });
+    p.innerHTML = htmlLine;
+    dialogueBox.appendChild(p);
+});
+
+function inspectWord(word, el) {
+    document.querySelectorAll('.word-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    const item = vocabDB.find(v => v.word === word);
+    if (!item) return;
+
+    document.getElementById('inspector').innerHTML = `
+        <h3>
+            <span style="font-size:1.5rem;">${item.word}</span>
+            <span style="font-size:1.1rem; color:#0284c7;">(${item.pinyin})</span>
+            <span class="tag ${item.lvClass}">國教院 TBCL ${item.level}</span>
+            <span style="font-size:0.9rem; background:#fff; padding:2px 8px; border-radius:4px;">詞性：${item.pos}</span>
+        </h3>
+        <p style="margin:6px 0;"><strong>白話釋義：</strong>${item.def}</p>
+        <p style="margin:0; color:#334155;"><strong>課文延伸例句：</strong>${item.ex}</p>
+    `;
+}
+
+// 閃卡邏輯
+let currentIdx = 0;
+function renderCard() {
+    const fc = document.getElementById('flashcard');
+    fc.classList.remove('flipped');
+    const item = vocabDB[currentIdx];
+    document.getElementById('fcLevel').textContent = `TBCL ${item.level}`;
+    document.getElementById('fcLevel').className = `tag ${item.lvClass}`;
+    document.getElementById('fcWord').textContent = item.word;
+    document.getElementById('fcPinyin').textContent = item.pinyin;
+    document.getElementById('fcPos').textContent = `${item.pos}`;
+    document.getElementById('fcDef').textContent = item.def;
+    document.getElementById('fcEx').textContent = `例句：${item.ex}`;
+    document.getElementById('cardCounter').textContent = `${currentIdx + 1} / ${vocabDB.length}`;
+}
+
+function nextCard() {
+    currentIdx = (currentIdx + 1) % vocabDB.length;
+    renderCard();
+}
+function prevCard() {
+    currentIdx = (currentIdx - 1 + vocabDB.length) % vocabDB.length;
+    renderCard();
+}
+renderCard();
+</script>
+</body>
+</html>

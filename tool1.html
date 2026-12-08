@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 1：生詞互動教學與課後綜合練習（含超綱詞標記）</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #eff6ff; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.7; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #dbeafe; padding-bottom: 15px; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; transition: 0.2s; }
+        .back-btn:hover { background: var(--primary); color: white; }
+
+        /* 階段大標題 */
+        .stage-header { display: flex; align-items: center; gap: 10px; margin: 28px 0 15px 0; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; }
+        .stage-badge { background: var(--primary); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.88rem; font-weight: bold; }
+        .stage-badge.quiz { background: #059669; }
+
+        /* 超綱詞圖例與標記樣式 */
+        .oov-banner { background: #fff7ed; border: 1px solid #fed7aa; padding: 10px 16px; border-radius: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.92rem; }
+        .oov-tag { background: #ffedd5; color: #c2410c; border-bottom: 2px dashed #ea580c; padding: 1px 6px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.15s; }
+        .oov-tag:hover { background: #ea580c; color: white; }
+        .oov-tooltip { background: #9a3412; color: white; padding: 10px 15px; border-radius: 8px; font-size: 0.92rem; margin-top: 12px; display: none; }
+
+        /* 18個生詞導覽列 */
+        .word-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .nav-chip { background: white; border: 1px solid #cbd5e1; padding: 6px 13px; border-radius: 20px; cursor: pointer; font-weight: bold; color: #334155; transition: 0.2s; font-size: 0.95rem; }
+        .nav-chip:hover, .nav-chip.active { background: var(--primary); color: white; border-color: var(--primary); transform: translateY(-2px); }
+
+        /* 第一階段：教學簡報與閃卡 */
+        .teach-stage { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; border-radius: 16px; padding: 28px; display: grid; grid-template-columns: 1fr 1.35fr; gap: 25px; align-items: center; box-shadow: 0 8px 20px rgba(37,99,235,0.2); }
+        @media (max-width: 768px) { .teach-stage { grid-template-columns: 1fr; } }
+
+        .flashcard { height: 245px; perspective: 1000px; cursor: pointer; }
+        .card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flashcard.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .card-front { background: white; color: #0f172a; }
+        .card-back { background: #fef3c7; color: #78350f; transform: rotateY(180deg); border: 3px solid #f59e0b; }
+
+        .detail-panel { background: rgba(255,255,255,0.12); padding: 22px; border-radius: 12px; backdrop-filter: blur(5px); }
+        .detail-panel .oov-tag { background: #fde047; color: #713f12; border-bottom: 2px solid #ca8a04; }
+        .detail-panel .oov-tag:hover { background: #facc15; color: #0f172a; }
+
+        .speak-btn { background: #fbbf24; color: #0f172a; border: none; padding: 6px 14px; border-radius: 20px; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 0.9rem; }
+        .speak-btn:hover { background: #f59e0b; }
+        .nav-arrows { display: flex; justify-content: space-between; margin-top: 14px; }
+        .arrow-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.4); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .arrow-btn:hover { background: rgba(255,255,255,0.35); }
+
+        /* 第二階段：課後練習區 */
+        .practice-grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
+        .practice-card { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 22px; }
+        .practice-card h3 { margin-top: 0; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+
+        /* 填空題樣式 */
+        .fill-item { background: white; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 14px; }
+        .opt-btn { background: #f1f5f9; border: 2px solid #cbd5e1; padding: 7px 16px; border-radius: 8px; margin: 6px 6px 0 0; cursor: pointer; font-size: 0.98rem; font-weight: bold; transition: 0.15s; }
+        .opt-btn:hover { border-color: var(--primary); }
+        .opt-btn.correct { background: #dcfce7; border-color: #16a34a; color: #166534; }
+        .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+        .fb-text { margin-top: 8px; font-size: 0.93rem; font-weight: bold; }
+
+        /* 句型重組樣式 */
+        .scramble-item { background: white; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 16px; }
+        .slot-box { min-height: 48px; background: #fffbeb; border: 2px dashed #f59e0b; border-radius: 8px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+        .pool-box { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+        .s-tile { background: #1e293b; color: white; padding: 7px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; user-select: none; }
+        .s-tile.used { opacity: 0.25; pointer-events: none; }
+        .s-tile.in-slot { background: #059669; }
+        .check-mini-btn { background: #059669; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .reset-mini-btn { background: #64748b; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-left: 6px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">📊 生詞互動教學與課後綜合練習</h1>
+            <span style="color:#64748b; font-size:0.9rem;">先透過漢拼與雙語閃卡學習全部生詞，再完成下方填空與句型重組測驗</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <div class="oov-banner">
+        <div>
+            <strong>⚠️ 教學語言難度監控（i+1 原則）：</strong>解釋與例句中的 <span class="oov-tag" onclick="showOovHelp('範例超綱詞', 'TBCL 第3級以上', '初級簡化說法')">超綱詞</span> 已自動標記，點擊該詞可查看給初級學生的白話替換詞！
+        </div>
+        <span style="color:#c2410c; font-weight:bold;">（基準：TBCL 第 1–2 級）</span>
+    </div>
+
+    <!-- ================= 第一階段：生詞教學 ================= -->
+    <div class="stage-header">
+        <span class="stage-badge">第一階段｜生詞教學</span>
+        <h2 style="margin:0; font-size:1.25rem;">漢語拼音、雙語翻轉閃卡與情境例句（共 18 詞）</h2>
+    </div>
+
+    <div class="word-nav" id="wordNav"></div>
+
+    <div class="teach-stage">
+        <div>
+            <div class="flashcard" id="flashcard" onclick="this.classList.toggle('flipped')">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <span style="background:#dbeafe; color:#1e40af; padding:3px 10px; border-radius:12px; font-size:0.85rem; font-weight:bold;" id="posBadge">N / V</span>
+                        <div style="font-size:3.1rem; font-weight:bold; margin:6px 0;" id="mainWord">計畫</div>
+                        <div style="font-size:1.35rem; font-weight:bold; color:#2563eb;" id="frontPinyin">jì huà</div>
+                        <div style="color:#64748b; font-size:0.85rem; margin-top:8px;">👆 點擊卡片翻面看英文與中文解釋</div>
+                    </div>
+                    <div class="card-back">
+                        <div style="font-size:1.35rem; font-weight:bold; color:#b45309;" id="backEn">Plan / To plan</div>
+                        <div style="font-size:0.95rem; margin:8px 0; font-weight:bold;" id="backCollocation">搭配詞：學習計畫、計畫去臺灣</div>
+                        <div style="font-size:0.88rem; color:#92400e;">（再次點擊翻回正面）</div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-arrows">
+                <button class="arrow-btn" onclick="prevWord()">⬅ 上一個生詞</button>
+                <span id="wordProgress" style="align-self:center; font-weight:bold; font-size:0.95rem;">1 / 18</span>
+                <button class="arrow-btn" onclick="nextWord()">下一個生詞 ➡</button>
+            </div>
+        </div>
+
+        <div class="detail-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h2 style="margin:0; font-size:1.4rem;" id="panelTitle">計畫 (jì huà)</h2>
+                <button class="speak-btn" onclick="speakCurrent()">🔊 朗讀生詞</button>
+            </div>
+            <p style="margin:10px 0 6px 0;"><strong>🌐 英文釋義 (English)：</strong><span id="panelEn" style="color:#bfdbfe; font-weight:bold;"></span></p>
+            <p style="margin:6px 0;"><strong>💡 中文白話解釋：</strong><span id="panelDef"></span></p>
+            <p style="margin:8px 0;"><strong>📖 課文情境例句：</strong><br><span id="panelEx" style="font-size:1.08rem; color:#fde047;"></span></p>
+            <div id="oovTooltip" class="oov-tooltip"></div>
+            <button class="speak-btn" style="background:white;" onclick="speakExample()">🔊 朗讀例句</button>
+        </div>
+    </div>
+
+    <!-- ================= 第二階段：課後綜合練習題 ================= -->
+    <div class="stage-header">
+        <span class="stage-badge quiz">第二階段｜課後練習</span>
+        <h2 style="margin:0; font-size:1.25rem;">生詞綜合驗收：填空題 ＆ 句型重組</h2>
+    </div>
+
+    <div class="practice-grid">
+        <!-- 題型一：生詞填空題 -->
+        <div class="practice-card">
+            <h3>📝 題型一：生詞情境填空題（請點選最適合的生詞）</h3>
+            <div id="fillQuizContainer"></div>
+        </div>
+
+        <!-- 題型二：句型重組題 -->
+        <div class="practice-card">
+            <h3>🏗️ 題型二：生詞句型重組（點擊下方詞塊排成完整正確的句子）</h3>
+            <div id="scrambleQuizContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 超綱詞資料庫（TBCL 3級以上，附初級白話替換詞）
+const oovDict = {
+    "事前": { lv: "TBCL 第 3 級", simple: "以前、做這件事以前" },
+    "安排": { lv: "TBCL 第 3 級", simple: "想好、準備好" },
+    "計算": { lv: "TBCL 第 3 級", simple: "算" },
+    "單位": { lv: "TBCL 第 3 級", simple: "計算的標準" },
+    "機構": { lv: "TBCL 第 4 級", simple: "地方、學校" },
+    "知識": { lv: "TBCL 第 3 級", simple: "書裡的內容、學問" },
+    "接續": { lv: "TBCL 第 4 級", simple: "然後、接著" },
+    "就讀": { lv: "TBCL 第 4 級", simple: "念書、上學" },
+    "客觀": { lv: "TBCL 第 4 級", simple: "實際上" },
+    "條件": { lv: "TBCL 第 3 級", simple: "情況" },
+    "消耗": { lv: "TBCL 第 4 級", simple: "用掉" },
+    "精力": { lv: "TBCL 第 4 級", simple: "精神和力氣" },
+    "優秀": { lv: "TBCL 第 3 級", simple: "非常好、很棒" },
+    "補助": { lv: "TBCL 第 3 級", simple: "幫忙給的錢" },
+    "申請": { lv: "TBCL 第 3 級", simple: "寫表單跟學校要" },
+    "成果": { lv: "TBCL 第 3 級", simple: "結果、分數" },
+    "失去": { lv: "TBCL 第 3 級", simple: "沒有了" },
+    "從事": { lv: "TBCL 第 4 級", simple: "做" },
+    "商業": { lv: "TBCL 第 3 級", simple: "做生意" },
+    "雇用": { lv: "TBCL 第 4 級", simple: "請人來工作" },
+    "員工": { lv: "TBCL 第 3 級", simple: "在公司上班的人" },
+    "企業": { lv: "TBCL 第 3 級", simple: "大公司" },
+    "支付": { lv: "TBCL 第 4 級", simple: "付（錢）" },
+    "代替": { lv: "TBCL 第 3 級", simple: "幫" },
+    "羨慕": { lv: "TBCL 第 3 級", simple: "很想跟別人一樣" },
+    "規定": { lv: "TBCL 第 3 級", simple: "說好的" },
+    "疲倦": { lv: "TBCL 第 4 級", simple: "很累、想睡覺" },
+    "鼓勵": { lv: "TBCL 第 3 級", simple: "跟別人說加油" },
+    "放棄": { lv: "TBCL 第 3 級", simple: "不做了、停下來" }
+};
+
+function highlightOOV(text) {
+    let result = text;
+    const keys = Object.keys(oovDict).sort((a, b) => b.length - a.length);
+    keys.forEach(word => {
+        const regex = new RegExp(word, 'g');
+        result = result.replace(regex, `<span class="oov-tag" title="超綱詞：點擊看初級替換詞" onclick="showOovHelp('${word}', '${oovDict[word].lv}', '${oovDict[word].simple}')">${word}</span>`);
+    });
+    return result;
+}
+
+function showOovHelp(word, lv, simple) {
+    const tip = document.getElementById('oovTooltip');
+    tip.style.display = 'block';
+    tip.innerHTML = `⚠️ <strong>超綱詞檢測：【${word}】</strong>（${lv}）→ 💡 建議對初級學生改說：「<strong>${simple}</strong>」`;
+}
+
+// 18 個目標生詞資料庫（含漢語拼音、英文解釋、白話解釋、例句）
+const vocabData = [
+    { w: "計畫", py: "jì huà", pos: "N / V", en: "Plan / To plan", col: "學習計畫、計畫去臺灣", def: "事前想好未來要做的事情與安排。", ex: "安同，你計畫在臺灣學多久的中文？" },
+    { w: "年", py: "nián", pos: "M (量詞)", en: "Year", col: "一年、五年、明年", def: "計算時間的單位，十二個月為一年。", ex: "我先在語言中心念一年，再念四年大學。" },
+    { w: "先", py: "xiān", pos: "Adv", en: "First / In advance", col: "先念書、先吃飯", def: "表示兩個動作中，排在最前面的動作。", ex: "我先在語言中心念一年。" },
+    { w: "語言中心", py: "yǔ yán zhōng xīn", pos: "N", en: "Language Center", col: "在語言中心學中文", def: "大學裡專門教外國人學習中文的學校機構。", ex: "很多外國留學生先在語言中心學華語。" },
+    { w: "念", py: "niàn", pos: "V", en: "To study / To read", col: "念書、念大學、念中文", def: "在學校學習知識，或出聲讀出文字。", ex: "我又要上班，又要念書，真的很累。" },
+    { w: "再", py: "zài", pos: "Adv", en: "Then / Next / Again", col: "再念四年、再去上班", def: "表示完成前一個動作之後，接續做下一個動作。", ex: "我先在語言中心念一年，再念四年大學。" },
+    { w: "大學", py: "dà xué", pos: "N", en: "University / College", col: "念大學、大學生", def: "高中畢業後就讀的高等學校。", ex: "念完語言中心以後，他想考臺灣的大學。" },
+    { w: "需要", py: "xū yào", pos: "V / N", en: "To need / Requirement", col: "需要時間、需要錢", def: "應該要有、必須花費（時間或金錢）。", ex: "一年加四年，所以一共需要五年。" },
+    { w: "花", py: "huā", pos: "V", en: "To spend (money/time)", col: "花錢、花時間", def: "消耗金錢、時間或精力。", ex: "在臺灣念五年書，這得花不少錢！" },
+    { w: "獎學金", py: "jiǎng xué jīn", pos: "N", en: "Scholarship", col: "拿獎學金、有獎學金", def: "政府或學校發給成績優秀學生的補助錢。", ex: "不過我有獎學金，要是成績不好就沒了。" },
+    { w: "成績", py: "chéng jì", pos: "N", en: "Grade / Academic score", col: "成績好、考試成績", def: "考試分數或學習成果的表現。", ex: "要是成績不好，就沒獎學金了。" },
+    { w: "學費", py: "xué fèi", pos: "N", en: "Tuition fee", col: "付學費、學費很貴", def: "上學念書必須交給學校的費用。", ex: "我的學費是公司替我付的。" },
+    { w: "公司", py: "gōng sī", pos: "N", en: "Company / Firm", col: "在公司上班、好公司", def: "從事商業活動、雇用員工上班的企業組織。", ex: "希望我以後也可以到這麼好的公司上班。" },
+    { w: "替", py: "tì", pos: "Prep (介詞)", en: "For / On behalf of", col: "替我付、替朋友買", def: "代替別人、幫別人做某件事。", ex: "我的學費是公司替我付的。" },
+    { w: "希望", py: "xī wàng", pos: "V / N", en: "To hope / Wish", col: "希望以後、很有希望", def: "心裡期待某件好事能夠發生。", ex: "希望我以後也可以到這麼好的公司上班。" },
+    { w: "上班", py: "shàng bān", pos: "V-sep", en: "To go to work / Work", col: "去上班、每天上班", def: "在規定的時間到公司或工作地點工作。", ex: "我又要上班，又要念書，真的很累。" },
+    { w: "累", py: "lèi", pos: "Vs", en: "Tired / Exhausted", col: "很累、累死了", def: "工作或學習太多，身體感到疲倦沒有力氣。", ex: "我又要上班，又要念書，真的很累。" },
+    { w: "加油", py: "jiā yóu", pos: "V-sep", en: "Cheer up / Keep going", col: "一起加油、加油吧", def: "鼓勵自己或別人繼續努力不要放棄。", ex: "學中文很辛苦，我們一起加油吧！" }
+];
+
+// 課後練習一：填空題（3題）
+const fillQuizzes = [
+    {
+        q: "1. 安同有申請到＿＿＿，所以他不用擔心在臺灣念書的學費，但要是＿＿＿不好就沒了。",
+        opts: ["獎學金 ／ 成績", "語言中心 ／ 計畫", "公司 ／ 希望"],
+        ans: "獎學金 ／ 成績",
+        exp: "解析：「獎學金 (jiǎng xué jīn)」用來補助學費，且通常要求學習「成績 (chéng jì)」優秀。"
+    },
+    {
+        q: "2. 田中的學費不是自己付的，而是日本＿＿＿ ＿＿＿他付的。",
+        opts: ["大學 ／ 先", "公司 ／ 替", "語言中心 ／ 再"],
+        ans: "公司 ／ 替",
+        exp: "解析：「公司 (gōng sī)」是上班的企業機構，介詞「替 (tì)」表示代替、幫某人做某事。"
+    },
+    {
+        q: "3. 田中每天又要＿＿＿，又要念書，覺得非常＿＿＿，安同鼓勵他說：「我們一起＿＿＿吧！」",
+        opts: ["花錢 ／ 希望 ／ 計畫", "上班 ／ 累 ／ 加油", "念大學 ／ 好 ／ 替"],
+        ans: "上班 ／ 累 ／ 加油",
+        exp: "解析：同時「上班 (shàng bān)」與念書會讓人覺得「累 (lèi)」，朋友間常用「加油 (jiā yóu)」互相鼓勵。"
+    }
+];
+
+// 課後練習二：句型重組題（3題）
+const scrambleQuizzes = [
+    {
+        hint: "提示 1：使用生詞「計畫、年、中文」詢問對方的學習打算。",
+        tiles: ["你", "計畫", "在臺灣", "學多久的", "中文？"],
+        answer: "你計畫在臺灣學多久的中文？"
+    },
+    {
+        hint: "提示 2：使用生詞「先、語言中心、念、再、大學」描述順序。",
+        tiles: ["我", "先在語言中心", "念一年，", "再念", "四年大學。"],
+        answer: "我先在語言中心念一年，再念四年大學。"
+    },
+    {
+        hint: "提示 3：使用生詞「學費、公司、替」說明誰幫忙付錢。",
+        tiles: ["我的學費", "是", "公司", "替我", "付的。"],
+        answer: "我的學費是公司替我付的。"
+    }
+];
+
+let currentIndex = 0;
+let scrambleStates = [[], [], []];
+
+function init() {
+    // 1. 建立生詞導覽按鈕
+    const nav = document.getElementById('wordNav');
+    vocabData.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'nav-chip' + (idx === 0 ? ' active' : '');
+        btn.textContent = `${item.w}`;
+        btn.onclick = () => selectWord(idx);
+        nav.appendChild(btn);
+    });
+    selectWord(0);
+
+    // 2. 渲染填空題
+    const fillContainer = document.getElementById('fillQuizContainer');
+    fillQuizzes.forEach((item, qIdx) => {
+        const div = document.createElement('div');
+        div.className = 'fill-item';
+        div.innerHTML = `<div style="font-weight:bold; font-size:1.05rem;">${highlightOOV(item.q)}</div>`;
+        
+        const btnWrap = document.createElement('div');
+        const fb = document.createElement('div');
+        fb.className = 'fb-text';
+
+        item.opts.forEach(opt => {
+            const b = document.createElement('button');
+            b.className = 'opt-btn';
+            b.textContent = opt;
+            b.onclick = () => {
+                btnWrap.querySelectorAll('.opt-btn').forEach(btn => btn.classList.remove('correct', 'wrong'));
+                if (opt === item.ans) {
+                    b.classList.add('correct');
+                    fb.style.color = '#166534';
+                    fb.innerHTML = '✅ 答對了！' + highlightOOV(item.exp);
+                } else {
+                    b.classList.add('wrong');
+                    fb.style.color = '#991b1b';
+                    fb.innerHTML = '❌ 再試試看！' + highlightOOV(item.exp);
+                }
+            };
+            btnWrap.appendChild(b);
+        });
+        div.appendChild(btnWrap);
+        div.appendChild(fb);
+        fillContainer.appendChild(div);
+    });
+
+    // 3. 渲染句型重組題
+    const scContainer = document.getElementById('scrambleQuizContainer');
+    scrambleQuizzes.forEach((item, sIdx) => {
+        const div = document.createElement('div');
+        div.className = 'scramble-item';
+        div.innerHTML = `
+            <div style="font-weight:bold; color:#334155;">${sIdx + 1}. ${item.hint}</div>
+            <div class="slot-box" id="slot-${sIdx}"></div>
+            <div class="pool-box" id="pool-${sIdx}"></div>
+            <div>
+                <button class="check-mini-btn" onclick="checkScrambleItem(${sIdx})">✅ 檢查句子</button>
+                <button class="reset-mini-btn" onclick="resetScrambleItem(${sIdx})">🔄 重新排列</button>
+                <button class="reset-mini-btn" style="background:#0284c7;" onclick="speakText('${item.answer}')">🔊 聽正確發音</button>
+            </div>
+            <div class="fb-text" id="sc-fb-${sIdx}"></div>
+        `;
+        scContainer.appendChild(div);
+        resetScrambleItem(sIdx);
+    });
+}
+
+function selectWord(idx) {
+    currentIndex = idx;
+    document.querySelectorAll('.nav-chip').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.getElementById('flashcard').classList.remove('flipped');
+    document.getElementById('oovTooltip').style.display = 'none';
+
+    const item = vocabData[idx];
+    document.getElementById('posBadge').textContent = item.pos;
+    document.getElementById('mainWord').textContent = item.w;
+    document.getElementById('frontPinyin').textContent = item.py;
+    document.getElementById('backEn').textContent = item.en;
+    document.getElementById('backCollocation').textContent = "常用搭配：" + item.col;
+    document.getElementById('wordProgress').textContent = `${idx + 1} / ${vocabData.length}`;
+
+    document.getElementById('panelTitle').textContent = `${item.w} (${item.py})`;
+    document.getElementById('panelEn').textContent = item.en;
+    document.getElementById('panelDef').innerHTML = highlightOOV(item.def);
+    document.getElementById('panelEx').innerHTML = highlightOOV(item.ex);
+}
+
+function prevWord() {
+    selectWord((currentIndex - 1 + vocabData.length) % vocabData.length);
+}
+function nextWord() {
+    selectWord((currentIndex + 1) % vocabData.length);
+}
+
+// 句型重組操作邏輯
+function resetScrambleItem(sIdx) {
+    scrambleStates[sIdx] = [];
+    document.getElementById(`sc-fb-${sIdx}`).textContent = '';
+    const pool = document.getElementById(`pool-${sIdx}`);
+    const slot = document.getElementById(`slot-${sIdx}`);
+    pool.innerHTML = '';
+    slot.innerHTML = '';
+
+    const shuffled = scrambleQuizzes[sIdx].tiles.map((t, id) => ({ text: t, id })).sort(() => Math.random() - 0.5);
+    shuffled.forEach(tileObj => {
+        const el = document.createElement('span');
+        el.className = 's-tile';
+        el.textContent = tileObj.text;
+        el.id = `tile-${sIdx}-${tileObj.id}`;
+        el.onclick = () => {
+            if (scrambleStates[sIdx].find(x => x.id === tileObj.id)) return;
+            scrambleStates[sIdx].push(tileObj);
+            el.classList.add('used');
+            renderScrambleSlot(sIdx);
+        };
+        pool.appendChild(el);
+    });
+}
+
+function renderScrambleSlot(sIdx) {
+    const slot = document.getElementById(`slot-${sIdx}`);
+    slot.innerHTML = '';
+    scrambleStates[sIdx].forEach(tileObj => {
+        const el = document.createElement('span');
+        el.className = 's-tile in-slot';
+        el.textContent = tileObj.text;
+        el.onclick = () => {
+            scrambleStates[sIdx] = scrambleStates[sIdx].filter(x => x.id !== tileObj.id);
+            document.getElementById(`tile-${sIdx}-${tileObj.id}`).classList.remove('used');
+            renderScrambleSlot(sIdx);
+        };
+        slot.appendChild(el);
+    });
+}
+
+function checkScrambleItem(sIdx) {
+    const userStr = scrambleStates[sIdx].map(x => x.text).join('');
+    const ansStr = scrambleQuizzes[sIdx].answer;
+    const fb = document.getElementById(`sc-fb-${sIdx}`);
+    if (userStr === ansStr) {
+        fb.style.color = '#166534';
+        fb.textContent = `🎉 完全正確！「${ansStr}」`;
+    } else {
+        fb.style.color = '#991b1b';
+        fb.textContent = `❌ 語序還不對哦！目前組合：「${userStr || '空白'}」，請點上方綠色詞塊退回重新調整！`;
+    }
+}
+
+function speakCurrent() { speakText(vocabData[currentIndex].w); }
+function speakExample() { speakText(vocabData[currentIndex].ex); }
+function speakText(txt) {
+    if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'zh-TW';
+        window.speechSynthesis.speak(u);
+    }
+}
+
+init();
+</script>
+</body>
+</html>

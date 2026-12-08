@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 7：【進階自創 B】時間軸造句機與課文互動填空</title>
+    <style>
+        :root { --primary: #0d9488; --bg: #f0fdfa; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.7; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ccfbf1; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .back-btn:hover { background: var(--primary); color: white; }
+        .badge { background: #ccfbf1; color: #115e59; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+
+        /* 時間軸互動造句機 */
+        .timeline-builder { background: #f8fafc; border: 2px solid #99f6e4; border-radius: 14px; padding: 22px; margin-bottom: 30px; }
+        .step-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 15px 0; }
+        @media (max-width: 768px) { .step-grid { grid-template-columns: 1fr; } }
+        .step-col { background: white; padding: 15px; border-radius: 10px; border: 1px solid #cbd5e1; }
+        .action-pill { display: block; width: 100%; text-align: left; padding: 10px 14px; margin: 6px 0; border: 2px solid #e2e8f0; background: white; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.15s; }
+        .action-pill:hover { border-color: var(--primary); }
+        .action-pill.selected { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .sentence-preview { background: #115e59; color: white; padding: 18px 22px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .speak-btn { background: #5eead4; color: #0f172a; border: none; padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+
+        /* 課文綜合填空區 */
+        .cloze-box { background: #fff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 24px; }
+        .cloze-line { margin-bottom: 10px; font-size: 1.08rem; }
+        select.cloze-sel { padding: 4px 10px; border: 2px solid #0d9488; border-radius: 6px; background: #f0fdfa; font-weight: bold; font-size: 1rem; color: #115e59; cursor: pointer; }
+        select.cloze-sel.ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
+        select.cloze-sel.err { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <span class="badge">進階自創工具 B｜語段產出與情境檢核</span>
+            <h1 style="margin:5px 0 0 0; font-size:1.45rem;">⏳ 「先……再……」時間軸造句與課文互動填空</h1>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <!-- 1. 互動時間軸造句機 -->
+    <div class="timeline-builder">
+        <h2 style="margin:0 0 5px 0; font-size:1.25rem; color:#0f766e;">1️⃣ 留學與生活「先……再……」時間軸造句機</h2>
+        <p style="margin:0; color:#64748b; font-size:0.95rem;">請分別點選「第一個動作（先）」與「第二個動作（再）」，即時生成連貫的華語段落並聆聽發音：</p>
+
+        <div class="step-grid">
+            <div class="step-col">
+                <strong style="color:#0d9488;">第一步：先做什麼？（先……）</strong>
+                <div id="step1List"></div>
+            </div>
+            <div class="step-col">
+                <strong style="color:#0284c7;">第二步：接著做什麼？（再……）</strong>
+                <div id="step2List"></div>
+            </div>
+        </div>
+
+        <div class="sentence-preview">
+            <div>
+                <div style="font-size:0.85rem; color:#99f6e4;">即時組合結果：</div>
+                <div id="combinedSentence" style="font-size:1.3rem; font-weight:bold;">我先在語言中心念一年，再念四年大學。</div>
+            </div>
+            <button class="speak-btn" onclick="speakCombined()">🔊 朗讀整句</button>
+        </div>
+    </div>
+
+    <!-- 2. 課文情境互動填空 -->
+    <div class="cloze-box">
+        <h2 style="margin:0 0 8px 0; font-size:1.25rem; color:#0f172a;">2️⃣ 課文情境對話綜合填空測驗（田中 ＆ 安同）</h2>
+        <p style="margin:0 0 18px 0; color:#64748b; font-size:0.95rem;">請點選下拉選單，完成田中與安同關於「留學計畫與學費」的完整對話：</p>
+
+        <div id="dialogueCloze">
+            <div class="cloze-line"><strong>田中：</strong>安同，你 <select class="cloze-sel" data-ans="計畫"><option value="">請選擇</option><option value="計畫">計畫</option><option value="成績">成績</option><option value="希望">希望</option></select> 在臺灣學多久的中文？</div>
+            <div class="cloze-line"><strong>安同：</strong>五年。</div>
+            <div class="cloze-line"><strong>田中：</strong>為什麼要這麼久的時間？</div>
+            <div class="cloze-line"><strong>安同：</strong>我 <select class="cloze-sel" data-ans="先"><option value="">請選擇</option><option value="先">先</option><option value="再">再</option><option value="替">替</option></select> 在語言中心念一年，<select class="cloze-sel" data-ans="再"><option value="">請選擇</option><option value="先">先</option><option value="再">再</option><option value="花">花</option></select> 念四年大學，所以需要五年。</div>
+            <div class="cloze-line"><strong>田中：</strong>這得 <select class="cloze-sel" data-ans="花"><option value="">請選擇</option><option value="花">花</option><option value="念">念</option><option value="累">累</option></select> 不少錢！</div>
+            <div class="cloze-line"><strong>安同：</strong>對，不過我有 <select class="cloze-sel" data-ans="獎學金"><option value="">請選擇</option><option value="獎學金">獎學金</option><option value="語言中心">語言中心</option><option value="公司">公司</option></select>。要是 <select class="cloze-sel" data-ans="成績"><option value="">請選擇</option><option value="成績">成績</option><option value="學費">學費</option><option value="計畫">計畫</option></select> 不好，就沒獎學金了。你呢？</div>
+            <div class="cloze-line"><strong>田中：</strong>我的 <select class="cloze-sel" data-ans="學費"><option value="">請選擇</option><option value="學費">學費</option><option value="成績">成績</option><option value="大學">大學</option></select> 是公司 <select class="cloze-sel" data-ans="替"><option value="">請選擇</option><option value="替">替</option><option value="先">先</option><option value="再">再</option></select> 我付的。</div>
+            <div class="cloze-line"><strong>安同：</strong>你打算學多久呢？</div>
+            <div class="cloze-line"><strong>田中：</strong>大概兩年，是公司決定的。</div>
+            <div class="cloze-line"><strong>安同：</strong><select class="cloze-sel" data-ans="希望"><option value="">請選擇</option><option value="希望">希望</option><option value="需要">需要</option><option value="加油">加油</option></select> 我以後也可以到這麼好的公司上班。</div>
+            <div class="cloze-line"><strong>田中：</strong>我又要 <select class="cloze-sel" data-ans="上班"><option value="">請選擇</option><option value="上班">上班</option><option value="加油">加油</option><option value="花錢">花錢</option></select>，又要念書，真的很 <select class="cloze-sel" data-ans="累"><option value="">請選擇</option><option value="累">累</option><option value="先">先</option><option value="好">好</option></select>。</div>
+            <div class="cloze-line"><strong>安同：</strong>我們一起 <select class="cloze-sel" data-ans="加油"><option value="">請選擇</option><option value="加油">加油</option><option value="上班">上班</option><option value="計畫">計畫</option></select> 吧！</div>
+        </div>
+
+        <button onclick="gradeCloze()" style="margin-top:15px; background:var(--primary); color:white; border:none; padding:12px 26px; border-radius:8px; font-size:1.05rem; font-weight:bold; cursor:pointer;">✅ 批改課文填空測驗</button>
+        <div id="clozeResult" style="margin-top:15px; font-weight:bold; padding:12px; border-radius:8px; display:none;"></div>
+    </div>
+</div>
+
+<script>
+const step1Options = [
+    "在語言中心念一年",
+    "申請臺灣的獎學金",
+    "在公司上班兩年",
+    "把今天的功課寫完"
+];
+const step2Options = [
+    "念四年大學",
+    "計畫來臺灣學中文",
+    "去好公司上班",
+    "休息一下，因為很累"
+];
+
+let sel1 = step1Options[0];
+let sel2 = step2Options[0];
+
+function initTimeline() {
+    const s1 = document.getElementById('step1List');
+    const s2 = document.getElementById('step2List');
+
+    step1Options.forEach((txt, i) => {
+        const b = document.createElement('button');
+        b.className = 'action-pill' + (i === 0 ? ' selected' : '');
+        b.textContent = "先 " + txt;
+        b.onclick = () => {
+            s1.querySelectorAll('.action-pill').forEach(el => el.classList.remove('selected'));
+            b.classList.add('selected');
+            sel1 = txt;
+            updateSentence();
+        };
+        s1.appendChild(b);
+    });
+
+    step2Options.forEach((txt, i) => {
+        const b = document.createElement('button');
+        b.className = 'action-pill' + (i === 0 ? ' selected' : '');
+        b.textContent = "再 " + txt;
+        b.onclick = () => {
+            s2.querySelectorAll('.action-pill').forEach(el => el.classList.remove('selected'));
+            b.classList.add('selected');
+            sel2 = txt;
+            updateSentence();
+        };
+        s2.appendChild(b);
+    });
+}
+
+function updateSentence() {
+    document.getElementById('combinedSentence').textContent = `我先${sel1}，再${sel2}。`;
+}
+
+function speakCombined() {
+    const txt = document.getElementById('combinedSentence').textContent;
+    if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'zh-TW';
+        window.speechSynthesis.speak(u);
+    }
+}
+
+function gradeCloze() {
+    const sels = document.querySelectorAll('.cloze-sel');
+    let right = 0;
+    sels.forEach(s => {
+        s.classList.remove('ok', 'err');
+        if (s.value === s.dataset.ans) {
+            s.classList.add('ok');
+            right++;
+        } else {
+            s.classList.add('err');
+        }
+    });
+
+    const res = document.getElementById('clozeResult');
+    res.style.display = 'block';
+    if (right === sels.length) {
+        res.style.background = '#dcfce7';
+        res.style.color = '#166534';
+        res.textContent = `🎉 太厲害了！全部 ${sels.length} 個空格 100% 全對！你已經完全掌握本課生詞與語法！`;
+    } else {
+        res.style.background = '#fee2e2';
+        res.style.color = '#991b1b';
+        res.textContent = `💡 答對 ${right} / ${sels.length} 題，紅色框代表選錯了，請再試一次！`;
+    }
+}
+
+initTimeline();
+</script>
+</body>
+</html>

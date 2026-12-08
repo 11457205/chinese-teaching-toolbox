@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 5：Information Gap 資訊差互動任務工作單</title>
+    <style>
+        :root { --primary: #059669; --bg: #ecfdf5; --card: #ffffff; --text: #0f172a; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d1fae5; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .back-btn:hover { background: var(--primary); color: white; }
+        
+        .role-switch { display: flex; gap: 12px; margin-bottom: 20px; background: #f1f5f9; padding: 10px; border-radius: 12px; }
+        .role-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 1.05rem; font-weight: bold; cursor: pointer; transition: 0.2s; background: transparent; color: #475569; }
+        .role-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(5,150,105,0.3); }
+
+        .hint-box { background: #fef3c7; border-left: 5px solid #f59e0b; padding: 12px 18px; border-radius: 8px; margin-bottom: 20px; font-size: 0.95rem; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #cbd5e1; padding: 14px; text-align: center; }
+        th { background: #065f46; color: white; font-size: 1rem; }
+        tr:nth-child(even) { background: #f8fafc; }
+        
+        select.gap-select { padding: 8px 12px; border-radius: 6px; border: 2px solid #f59e0b; background: #fffbeb; font-size: 0.95rem; font-weight: bold; color: #92400e; cursor: pointer; width: 100%; }
+        select.correct { border-color: #10b981; background: #d1fae5; color: #065f46; }
+        select.wrong { border-color: #ef4444; background: #fee2e2; color: #991b1b; }
+
+        .action-bar { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+        .check-btn { background: var(--primary); color: white; border: none; padding: 12px 28px; border-radius: 8px; font-size: 1.05rem; font-weight: bold; cursor: pointer; }
+        .check-btn:hover { background: #047857; }
+        .feedback { margin-top: 20px; padding: 15px; border-radius: 10px; text-align: center; font-weight: bold; display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">🗣️ Information Gap 資訊差互動任務單</h1>
+            <span style="color:#64748b; font-size:0.9rem;">兩人一組，請選擇各自的角色並透過華語提問補齊空白資訊！</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <!-- 角色切換器 -->
+    <div class="role-switch">
+        <button class="role-btn active" id="btnA" onclick="setRole('A')">🧑‍🎓 我是 Student A（掌握部分資訊）</button>
+        <button class="role-btn" id="btnB" onclick="setRole('B')">👩‍💼 我是 Student B（掌握互補資訊）</button>
+    </div>
+
+    <div class="hint-box">
+        <strong>💬 課堂提問句型提示（點擊可聽發音示範）：</strong><br>
+        • 詢問計畫：<span style="cursor:pointer; text-decoration:underline;" onclick="speak('他計畫在臺灣學多久的中文？')">「他<strong>計畫</strong>在臺灣學多久的中文？」</span><br>
+        • 詢問順序：<span style="cursor:pointer; text-decoration:underline;" onclick="speak('他先做什麼，再做什麼？')">「他<strong>先</strong>做什麼，<strong>再</strong>做什麼？」</span><br>
+        • 詢問學費：<span style="cursor:pointer; text-decoration:underline;" onclick="speak('他的學費是誰付的？')">「他的<strong>學費</strong>是誰付的？」</span>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>留學生</th>
+                <th>計畫總年限</th>
+                <th>學習順序（先……再……）</th>
+                <th>學費來源（是……的）</th>
+                <th>目前感受 / 目標</th>
+            </tr>
+        </thead>
+        <tbody id="gapTableBody"></tbody>
+    </table>
+
+    <div class="action-bar">
+        <button class="check-btn" onclick="checkAnswers()">✅ 立即核對資訊差填空</button>
+    </div>
+
+    <div class="feedback" id="feedbackBox"></div>
+</div>
+
+<script>
+const fullData = [
+    {
+        name: "安同 (美國)",
+        years: { val: "五年", aShow: true, bShow: false, opts: ["兩年", "三年", "五年"] },
+        order: { val: "先念語言中心，再念大學", aShow: false, bShow: true, opts: ["先上班，再念書", "先念語言中心，再念大學", "先念大學，再找工作"] },
+        tuition: { val: "是拿獎學金付的", aShow: true, bShow: false, opts: ["是公司替他付的", "是拿獎學金付的", "是父母替他付的"] },
+        goal: { val: "希望以後到好公司上班", aShow: false, bShow: true, opts: ["希望以後到好公司上班", "覺得又要上班又要念書很累", "希望成績越來越好"] }
+    },
+    {
+        name: "田中 (日本)",
+        years: { val: "兩年", aShow: false, bShow: true, opts: ["一年", "兩年", "四年"] },
+        order: { val: "先在公司上班，再來臺灣念書", aShow: true, bShow: false, opts: ["先在公司上班，再來臺灣念書", "先念語言中心，再念大學", "先念書，再上班"] },
+        tuition: { val: "是公司替他付的", aShow: false, bShow: true, opts: ["是拿獎學金付的", "是自己花錢付的", "是公司替他付的"] },
+        goal: { val: "又要上班又要念書，很累", aShow: true, bShow: false, opts: ["希望以後到好公司上班", "又要上班又要念書，很累", "計畫在臺灣住十年"] }
+    },
+    {
+        name: "瑪麗 (法國)",
+        years: { val: "三年", aShow: true, bShow: false, opts: ["一年", "三年", "五年"] },
+        order: { val: "先念一年語言中心，再念兩年研究所", aShow: false, bShow: true, opts: ["先念一年語言中心，再念兩年研究所", "先念大學，再念語言中心", "先上班，再念書"] },
+        tuition: { val: "是父母替她付的", aShow: true, bShow: false, opts: ["是公司替她付的", "是父母替她付的", "是獎學金付的"] },
+        goal: { val: "希望成績好，明年拿到獎學金", aShow: false, bShow: true, opts: ["希望成績好，明年拿到獎學金", "覺得學費花太多錢", "計畫回法國上班"] }
+    }
+];
+
+let currentRole = 'A';
+
+function setRole(role) {
+    currentRole = role;
+    document.getElementById('btnA').className = 'role-btn' + (role === 'A' ? ' active' : '');
+    document.getElementById('btnB').className = 'role-btn' + (role === 'B' ? ' active' : '');
+    document.getElementById('feedbackBox').style.display = 'none';
+    renderTable();
+}
+
+function renderTable() {
+    const tbody = document.getElementById('gapTableBody');
+    tbody.innerHTML = '';
+
+    fullData.forEach((row, rIdx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td><strong>${row.name}</strong></td>`;
+
+        ['years', 'order', 'tuition', 'goal'].forEach(field => {
+            const cell = row[field];
+            const isVisible = (currentRole === 'A' && cell.aShow) || (currentRole === 'B' && cell.bShow);
+            const td = document.createElement('td');
+
+            if (isVisible) {
+                td.innerHTML = `<span style="color:#0f172a; font-weight:500;">${cell.val}</span>`;
+            } else {
+                let optionsHtml = `<option value="">❓ 請詢問對方並選擇...</option>`;
+                cell.opts.forEach(opt => {
+                    optionsHtml += `<option value="${opt}">${opt}</option>`;
+                });
+                td.innerHTML = `<select class="gap-select" data-ans="${cell.val}">${optionsHtml}</select>`;
+            }
+            tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+    });
+}
+
+function checkAnswers() {
+    const selects = document.querySelectorAll('.gap-select');
+    let total = selects.length;
+    let correctCount = 0;
+
+    selects.forEach(sel => {
+        sel.classList.remove('correct', 'wrong');
+        if (sel.value === sel.dataset.ans) {
+            sel.classList.add('correct');
+            correctCount++;
+        } else {
+            sel.classList.add('wrong');
+        }
+    });
+
+    const fb = document.getElementById('feedbackBox');
+    fb.style.display = 'block';
+    if (correctCount === total) {
+        fb.style.background = '#d1fae5';
+        fb.style.color = '#065f46';
+        fb.innerHTML = `🎉 太棒了！全部 ${total} 個資訊差欄位都答對了！你們成功完成了華語資訊交換任務！`;
+    } else {
+        fb.style.background = '#fee2e2';
+        fb.style.color = '#991b1b';
+        fb.innerHTML = `💡 目前答對 ${correctCount} / ${total} 題。紅色框代表資訊有誤，請再向對方確認一次哦！`;
+    }
+}
+
+function speak(text) {
+    if ('speechSynthesis' in window) {
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'zh-TW';
+        window.speechSynthesis.speak(msg);
+    }
+}
+
+renderTable();
+</script>
+</body>
+</html>
