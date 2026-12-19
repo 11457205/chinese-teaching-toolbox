@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 4：輸入單詞即生成｜TBCL 分級與超綱詞檢測</title>
+    <style>
+        :root { --primary: #0284c7; --bg: #f0f9ff; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e0f2fe; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .back-btn:hover { background: var(--primary); color: white; }
+        .step-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+        .step-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-right: 8px; }
+        label { display: block; font-weight: bold; margin: 10px 0 6px 0; color: #334155; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; font-family: inherit; box-sizing: border-box; }
+        .btn-row { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button.main-btn, a.ext-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">📚 工具 4：只輸入單詞 → 自動生成 TBCL 分級檢測</h1>
+            <span style="color:#64748b; font-size:0.9rem;">貼上任意單詞，一鍵生成國教院 TBCL 等級審查與超綱詞替換提示詞</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <div class="step-box">
+        <div><span class="step-badge">步驟 1</span><strong>輸入要檢測等級的單詞（或整段課文）</strong></div>
+        <textarea id="onlyWords" rows="3" placeholder="例如：計畫、獎學金、申請、鼓勵、放棄" oninput="updatePrompt()"></textarea>
+        <label>🎯 目標學生程度基準：</label>
+        <input type="text" id="targetLv" value="TBCL 第 1–2 級（初級）" oninput="updatePrompt()">
+    </div>
+
+    <div class="step-box" style="border-color:#7dd3fc; background:#f0f9ff;">
+        <div><span class="step-badge">步驟 2</span><strong>自動生成的 TBCL 審查 AI 提示詞</strong></div>
+        <textarea id="autoPrompt" readonly rows="7" style="margin-top:10px; background:white;"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" onclick="navigator.clipboard.writeText(document.getElementById('autoPrompt').value).then(() => alert('TBCL 檢測提示詞已複製！'))">📋 一鍵複製提示詞去給 AI</button>
+            <a href="https://coct.naer.edu.tw/" target="_blank" class="ext-btn" style="background:#0f172a;">🔗 開啟國教院 TBCL 官方查詢網</a>
+        </div>
+    </div>
+</div>
+<script>
+function updatePrompt() {
+    const w = document.getElementById('onlyWords').value.trim() || '（請輸入單詞）';
+    const lv = document.getElementById('targetLv').value.trim() || 'TBCL 第 1–2 級';
+    document.getElementById('autoPrompt').value =
+`請擔任華語教材分級審查專家，依據國家教育研究院「臺灣華語文能力基準（TBCL）」分析以下詞彙：
+${w}
+
+學生基準等級：【${lv}】
+請用表格輸出：詞彙 | 漢語拼音 | 詞性 | 預估 TBCL 等級 | 是否超綱。
+若為超綱詞，請額外提供 1～2 個初級學生聽得懂的「白話替換詞」。`;
+}
+updatePrompt();
+</script>
+</body>
+</html>
