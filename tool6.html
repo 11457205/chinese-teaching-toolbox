@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 6：輸入單詞即生成｜病句診斷與糾錯挑戰</title>
+    <style>
+        :root { --primary: #d97706; --bg: #fffbeb; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #fde68a; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .step-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+        .step-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-right: 8px; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; font-family: inherit; box-sizing: border-box; margin-top: 8px; }
+        .btn-row { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button.main-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .quiz-card { background: white; border: 2px solid #fde68a; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+        .ans-box { background: #dcfce7; color: #166534; padding: 12px; border-radius: 8px; margin-top: 10px; display: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">🩺 工具 6：只輸入單詞/語法 → 自動生成病句診斷</h1>
+            <span style="color:#64748b; font-size:0.9rem;">輸入單詞自動生成常見偏誤病句 Prompt，貼回即變課堂互動糾錯卡</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <div class="step-box">
+        <div><span class="step-badge">步驟 1</span><strong>輸入單詞或語法點</strong></div>
+        <input type="text" id="onlyWords" placeholder="例如：幫、替、是……的、了" oninput="updatePrompt()">
+        <textarea id="autoPrompt" readonly rows="5" style="background:white; font-size:0.92rem;"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" onclick="navigator.clipboard.writeText(document.getElementById('autoPrompt').value).then(() => alert('已複製！'))">📋 一鍵複製提示詞去給 AI</button>
+        </div>
+    </div>
+
+    <div class="step-box" style="border-color:#86efac; background:#f0fdf4;">
+        <div><span class="step-badge" style="background:#059669;">步驟 2</span><strong>貼回 AI 結果，秒變互動找錯題！</strong></div>
+        <textarea id="aiResult" rows="3" style="background:white;" placeholder="格式：病句 | 正確句 | 診斷解析"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" style="background:#059669;" onclick="buildQuiz()">✨ 秒變互動診斷卡</button>
+            <button class="main-btn" style="background:#64748b;" onclick="loadDemo()">💡 試玩範例</button>
+        </div>
+    </div>
+
+    <div id="quizWrap"></div>
+</div>
+<script>
+function updatePrompt() {
+    const w = document.getElementById('onlyWords').value.trim() || '（請輸入單詞或語法）';
+    document.getElementById('autoPrompt').value =
+`請針對外籍生使用【${w}】最容易出現的 2 個常見偏誤，出成病句改錯題。
+【請嚴格按以下格式輸出，每行一題，不要加廢話】
+*病句 | 正確句子 | 簡短偏誤診斷說明`;
+}
+function loadDemo() {
+    document.getElementById('aiResult').value =
+`*公司付學費替我。 | 公司替我付學費。 | 介詞「替＋對象」必須放在主要動詞「付」的前面。
+*我的學費是公司付了。 | 我的學費是公司付的。 | 「是……的」強調已知事實細節，句尾必須用「的」，不能用「了」。`;
+    buildQuiz();
+}
+function buildQuiz() {
+    const lines = document.getElementById('aiResult').value.trim().split('\n').filter(l => l.includes('|'));
+    if (!lines.length) { alert('請貼上包含 | 的資料！'); return; }
+    const wrap = document.getElementById('quizWrap'); wrap.innerHTML = '';
+    lines.forEach((l, i) => {
+        const [bad, good, note] = l.split('|').map(s => s.trim());
+        const d = document.createElement('div'); d.className = 'quiz-card';
+        d.innerHTML = `<div style="font-size:1.15rem; font-weight:bold; color:#991b1b;">❌ 病句 ${i+1}：${bad}</div>
+            <button class="main-btn" style="margin-top:10px; padding:6px 14px; font-size:0.9rem;" onclick="document.getElementById('ans-${i}').style.display='block'">👁️ 點擊看診斷與正確句子</button>
+            <div class="ans-box" id="ans-${i}">✅ 正確句：${good}<br>💡 診斷：${note}</div>`;
+        wrap.appendChild(d);
+    });
+}
+updatePrompt();
+</script>
+</body>
+</html>

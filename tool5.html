@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 5：輸入單詞即生成｜Information Gap 資訊差任務單</title>
+    <style>
+        :root { --primary: #059669; --bg: #ecfdf5; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d1fae5; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .back-btn:hover { background: var(--primary); color: white; }
+        .step-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+        .step-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-right: 8px; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; font-family: inherit; box-sizing: border-box; margin-top: 8px; }
+        .btn-row { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button.main-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        button.tab-btn { background: #e2e8f0; color: #334155; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        button.tab-btn.active { background: #0f172a; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; background: white; }
+        th, td { border: 2px solid #cbd5e1; padding: 10px; text-align: center; }
+        th { background: #d1fae5; color: #065f46; }
+        td.blank { background: #fef3c7; color: #b45309; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">🗣️ 工具 5：只輸入單詞 → 自動生成資訊差工作單</h1>
+            <span style="color:#64748b; font-size:0.9rem;">輸入想練習的單詞，自動產生 AI 任務單 Prompt，貼回立即切成 A/B 互補視角</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <div class="step-box">
+        <div><span class="step-badge">步驟 1</span><strong>輸入想放進任務單的單詞或主題</strong></div>
+        <input type="text" id="onlyWords" placeholder="例如：高鐵、飯店、三天、風景" oninput="updatePrompt()">
+        <textarea id="autoPrompt" readonly rows="5" style="background:white; font-size:0.92rem;"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" onclick="navigator.clipboard.writeText(document.getElementById('autoPrompt').value).then(() => alert('已複製！請貼給 AI 後將表格貼回步驟 2！'))">📋 一鍵複製提示詞去給 AI</button>
+        </div>
+    </div>
+
+    <div class="step-box" style="border-color:#86efac; background:#f0fdf4;">
+        <div><span class="step-badge">步驟 2</span><strong>貼回 AI 生成的表格，自動產生 Student A / B 挖空視角！</strong></div>
+        <textarea id="aiTable" rows="4" style="background:white;" placeholder="第一行放標題，用 | 分隔，例如：
+人物 | 交通 | 天數 | 住宿
+小明 | 高鐵 | 3天 | 飯店"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" onclick="buildGap()">✨ 秒變 A/B 互動工作單</button>
+            <button class="main-btn" style="background:#64748b;" onclick="loadDemo()">💡 試玩範例</button>
+        </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:10px;">
+        <button class="tab-btn active" id="btnA" onclick="setView('A')">👀 Student A 視角</button>
+        <button class="tab-btn" id="btnB" onclick="setView('B')">👀 Student B 視角</button>
+        <button class="tab-btn" id="btnALL" onclick="setView('ALL')">🔑 教師解答</button>
+    </div>
+    <div id="tableWrap"><p style="color:#64748b;">完成步驟 2 或點擊「試玩範例」即可顯示表格</p></div>
+</div>
+<script>
+let headers = [], rows = [], view = 'A';
+function updatePrompt() {
+    const w = document.getElementById('onlyWords').value.trim() || '（請輸入單詞）';
+    document.getElementById('autoPrompt').value =
+`請幫我用以下單詞【${w}】設計一個初級華語 Information Gap 任務的 3 筆人物資訊表。
+【請嚴格用以下格式輸出，不要加廢話，第一行是標題，每欄用 | 分隔】
+人物 | 項目1 | 項目2 | 項目3`;
+}
+function loadDemo() {
+    document.getElementById('aiTable').value =
+`人物 | 交通方式 | 預計天數 | 目的地
+小明 | 高鐵 | 3天 | 臺南
+美華 | 火車 | 2天 | 花蓮`;
+    buildGap();
+}
+function buildGap() {
+    const lines = document.getElementById('aiTable').value.trim().split('\n').filter(l => l.includes('|'));
+    if (lines.length < 2) { alert('請至少輸入標題行與 1 筆資料！'); return; }
+    headers = lines[0].split('|').map(s => s.trim());
+    rows = lines.slice(1).map(l => l.split('|').map(s => s.trim()));
+    render();
+}
+function setView(v) {
+    view = v;
+    ['A', 'B', 'ALL'].forEach(x => document.getElementById('btn' + x).classList.toggle('active', x === v));
+    render();
+}
+function render() {
+    if (!rows.length) return;
+    let h = '<table><thead><tr>' + headers.map(x => `<th>${x}</th>`).join('') + '</tr></thead><tbody>';
+    rows.forEach((r, ri) => {
+        h += '<tr>' + headers.map((_, ci) => {
+            const blankA = ci > 0 && (ri + ci) % 2 === 1;
+            const blankB = ci > 0 && (ri + ci) % 2 === 0;
+            if ((view === 'A' && blankA) || (view === 'B' && blankB)) return '<td class="blank">？（請問同學）</td>';
+            return `<td>${r[ci] || ''}</td>`;
+        }).join('') + '</tr>';
+    });
+    document.getElementById('tableWrap').innerHTML = h + '</tbody></table>';
+}
+updatePrompt();
+</script>
+</body>
+</html>

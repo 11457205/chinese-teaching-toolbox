@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>萬用華語文數位教學工具箱｜TCSL 教師備課與互動平台</title>
+    <style>
+        :root { --bg: #f8fafc; --text: #0f172a; --card-bg: #ffffff; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; line-height: 1.6; }
+        
+        .hero { background: linear-gradient(135deg, #0f172a 0%, #1e40af 50%, #0284c7 100%); color: white; padding: 55px 20px 50px; text-align: center; }
+        .hero-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 5px 16px; border-radius: 20px; font-size: 0.9rem; font-weight: bold; margin-bottom: 14px; backdrop-filter: blur(4px); }
+        .hero h1 { margin: 0 0 12px 0; font-size: 2.2rem; letter-spacing: 1px; }
+        .hero p { margin: 0 auto; max-width: 720px; font-size: 1.05rem; opacity: 0.92; }
+
+        .container { max-width: 1080px; margin: -25px auto 50px; padding: 0 20px; }
+
+        .intro-banner { background: white; border-radius: 14px; padding: 20px 26px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); margin-bottom: 35px; border-left: 6px solid #0284c7; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .intro-banner h2 { margin: 0 0 4px 0; font-size: 1.15rem; color: #0f172a; }
+        .intro-banner p { margin: 0; font-size: 0.93rem; color: #475569; }
+        .feature-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .f-pill { background: #e0f2fe; color: #0369a1; padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+
+        .section-title { display: flex; align-items: center; gap: 10px; font-size: 1.35rem; margin: 30px 0 18px; color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        .section-tag { background: #2563eb; color: white; font-size: 0.8rem; padding: 3px 10px; border-radius: 6px; }
+        .section-tag.adv { background: #d97706; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .tool-card { background: var(--card-bg); border-radius: 14px; padding: 24px; text-decoration: none; color: inherit; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 2px solid transparent; transition: all 0.25s ease; display: flex; flex-direction: column; justify-content: space-between; }
+        .tool-card:hover { transform: translateY(-6px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); border-color: var(--accent); }
+        
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .icon-box { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; background: var(--soft); }
+        .num-tag { font-weight: bold; font-size: 0.85rem; color: var(--accent); background: var(--soft); padding: 4px 10px; border-radius: 20px; }
+        
+        .tool-card h3 { margin: 0 0 8px 0; font-size: 1.2rem; color: #0f172a; }
+        .tool-card p { margin: 0 0 18px 0; font-size: 0.93rem; color: #475569; }
+        .enter-link { font-weight: bold; color: var(--accent); font-size: 0.95rem; display: flex; align-items: center; gap: 5px; }
+
+        footer { text-align: center; padding: 25px; color: #64748b; font-size: 0.9rem; border-top: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <div class="hero-badge">TCSL 華語文數位教學通用工具箱</div>
+    <h1>自由輸入・即時互動・萬用 AI 備課平台</h1>
+    <p>不綁定特定教材與課文！任何華語教師皆可自由貼上自訂生詞、語法或課文，一鍵生成互動翻轉閃卡、詞塊重組、填空測驗與專屬 AI 提示詞。</p>
+</div>
+
+<div class="container">
+    <div class="intro-banner">
+        <div>
+            <h2>✨ 平台特色：教師自由備課 × 學生即時互動</h2>
+            <p>所有工具皆支援「無須寫程式、輸入即生成」與「內建教師專用 AI Prompt 複製區」。</p>
+        </div>
+        <div class="feature-pills">
+            <span class="f-pill">🃏 動態翻轉閃卡</span>
+            <span class="f-pill">🧩 自由句型重組</span>
+            <span class="f-pill">🤖 萬用 AI 提示詞</span>
+            <span class="f-pill">🔊 語音朗讀 (TTS)</span>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <span class="section-tag">基礎必備 5 項</span>
+        <span>課堂教學與備課核心工具</span>
+    </div>
+
+    <div class="grid">
+        <a href="tool1.html" class="tool-card" style="--accent:#2563eb; --soft:#dbeafe;">
+            <div>
+                <div class="card-top">
+                    <div class="icon-box">🃏</div>
+                    <span class="num-tag">TOOL 01</span>
+                </div>
+                <h3>自訂生詞閃卡與 AI 簡報提示詞</h3>
+                <p>老師自由貼上「生詞｜拼音｜英文｜解釋｜例句」，一鍵生成互動翻轉閃卡與語音朗讀，並內建萬用生詞簡報 Prompt。</p>
+            </div>
+            <div class="enter-link">點此開啟工具 →</div>
+        </a>
+
+        <a href="tool2.html" class="tool-card" style="--accent:#7c3aed; --soft:#ede9fe;">
+            <div>
+                <div class="card-top">
+                    <div class="icon-box">🧩</div>
+                    <span class="num-tag">TOOL 02</span>
+                </div>
+                <h3>自訂語法閃卡、句型重組與提示詞</h3>
+                <p>輸入任意句型與例句即可自動拆解成「打亂詞塊」供學生點擊重組練習，並附帶語法簡報製作 Prompt。</p>
+            </div>
+            <div class="enter-link">點此開啟工具 →</div>
+        </a>
+
+        <a href="tool3.html" class="tool-card" style="--accent:#e11d48; --soft:#ffe4e6;">
+            <div>
+                <div class="card-top">
+                    <div class="icon-box">🎨</div>
+                    <span class="num-tag">TOOL 03</span>
+                </div>
+                <h3>生詞示意表徵圖／影片提示詞</h3>
+                <p>輸入任何抽象或具象生詞與情境，自動生成適合 Midjourney / DALL-E / Sora 的無干擾教學繪圖與短片 Prompt。</p>
+            </div>
+            <div class="enter-link">點此開啟工具 →</div>
+        </a>
+
+        <a href="tool4.html" class="tool-card" style="--accent:#0284c7; --soft:#e0f2fe;">
+            <div>
+                <div class="card-top">
+                    <div class="icon-box">📚</div>
+                    <span class="num-tag">TOOL 04</span>
+                </div>
+                <h3>自訂教材比對與國教院 TBCL 查詢</h3>
+                <p>自由貼上任意文章或生詞，快速標註常見分級與字數統計，並提供國教院 TBCL 官方系統直達查詢與分級 Prompt。</p>
+            </div>
+            <div class="enter-link">點此開啟工具 →</div>
+        </a>
+
+        <a href="tool5.html" class="tool-card" style="--accent:#059669; --soft:#d1fae5;">
+            <div>
+                <div class="card-top">
+                    <div class="icon-box">🗣️</div>
+                    <span class="num-tag">TOOL 05</span>
+                </div>
+                <h3>自訂 Information Gap 資訊差工作單</h3>
+                <p>老師自行輸入表格欄位與內容，一鍵自動挖空產生 Student A 與 Student B 互補視角，支援網頁互動核對與列印。</p>
+            </div>
+            <div class="enter-link">點此開啟工具 →</div>
+        </a>
+    </div>
+
+    <div class="section-title">
+        <span class="section-tag adv">進階決勝 2 項</span>
+        <span>自主發想・減輕老師備課負擔</span>
+    </div>
+
+    <div class="grid">
+        <a href="tool6.html" class="tool-card" style="--accent:#d97706; --soft:#fef3c7;">
+            <div>
+                <div class="card-top">
+                    <div class="icon-box">🩺</div>
+                    <span class="num-tag">TOOL 06｜進階 A</span>
+                </div>
+                <h3>自訂病句診斷與語序糾錯挑戰器</h3>
+                <p>輸入學生的常見偏誤句與正確句，自動生成互動找錯測驗與即時診斷說明，大幅節省文法講評備課時間。</p>
+            </div>
+            <div class="enter-link">點此開啟工具 →</div>
+        </a>
+
+        <a href="tool7.html" class="tool-card" style="--accent:#0d9488; --soft:#ccfbf1;">
+            <div>
+                <div class="card-top">
+                    <div class="icon-box">📝</div>
+                    <span class="num-tag">TOOL 07｜進階 B</span>
+                </div>
+                <h3>任意文本一鍵挖空克漏字生成器</h3>
+                <p>貼上任何華語文章或對話，用 [中括號] 標記目標詞彙，系統立刻自動變成互動下拉填空／輸入測驗並支援一鍵批改。</p>
+            </div>
+            <div class="enter-link">點此開啟工具 →</div>
+        </a>
+    </div>
+</div>
+
+<footer>
+    萬用華語文數位教學工具箱 ｜ 支援 GitHub Pages 部署・教師自由客製化備課平台
+</footer>
+
+</body>
+</html>

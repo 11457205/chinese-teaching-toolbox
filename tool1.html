@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 1：輸入單詞即生成｜生詞閃卡與 AI 備課助手</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #eff6ff; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #dbeafe; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .back-btn:hover { background: var(--primary); color: white; }
+
+        .step-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+        .step-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-right: 8px; }
+        label { display: block; font-weight: bold; margin: 10px 0 6px 0; color: #334155; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; font-family: inherit; box-sizing: border-box; }
+        .btn-row { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button.main-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 0.98rem; cursor: pointer; }
+        button.main-btn:hover { background: #1d4ed8; }
+        button.sub-btn { background: #059669; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        /* 閃卡展示區 */
+        .flashcard-area { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; border-radius: 16px; padding: 26px; text-align: center; margin-top: 20px; }
+        .flashcard { width: 100%; max-width: 520px; height: 230px; margin: 15px auto; perspective: 1000px; cursor: pointer; }
+        .card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
+        .flashcard.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .card-front { background: white; color: #0f172a; }
+        .card-back { background: #fef3c7; color: #78350f; transform: rotateY(180deg); border: 3px solid #f59e0b; }
+        .ctrl-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.5); padding: 7px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">🃏 工具 1：只輸入單詞 → 自動生成閃卡與 AI 內容</h1>
+            <span style="color:#64748b; font-size:0.9rem;">老師只需輸入單詞，免查字典！系統自動生成 AI 提示詞，產出結果貼回即變互動閃卡</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <!-- 步驟一：只輸入單詞 -->
+    <div class="step-box">
+        <div><span class="step-badge">步驟 1</span><strong>老師只要輸入想教的單詞</strong>（用逗號、頓號或換行隔開）</div>
+        <input type="text" id="onlyWords" placeholder="例如：咖啡、旅遊、方便、預約、高鐵" oninput="updateAutoPrompt()">
+        
+        <label>🤖 系統已自動組好 AI 提示詞（點擊複製後貼給 ChatGPT / Gemini，就會自動補齊漢拼、英文、例句）：</label>
+        <textarea id="autoPrompt" readonly rows="5" style="background:white; font-size:0.92rem;"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" onclick="copyAutoPrompt()">📋 一鍵複製提示詞去給 AI</button>
+        </div>
+    </div>
+
+    <!-- 步驟二：貼回 AI 結果 秒變閃卡 -->
+    <div class="step-box" style="border-color:#86efac; background:#f0fdf4;">
+        <div><span class="step-badge" style="background:#059669;">步驟 2</span><strong>把 AI 幫您生成的結果貼在這裡，一鍵變成互動閃卡！</strong></div>
+        <textarea id="aiResult" rows="4" style="margin-top:10px; background:white;" placeholder="將 AI 產出的內容直接貼在這裡（格式：單詞 | 漢語拼音 | 英文解釋 | 白話解釋 | 例句）"></textarea>
+        <div class="btn-row">
+            <button class="sub-btn" onclick="buildCards()">✨ 秒變互動翻轉閃卡</button>
+            <button class="sub-btn" style="background:#64748b;" onclick="loadDemo()">💡 試玩範例</button>
+        </div>
+    </div>
+
+    <!-- 互動閃卡區 -->
+    <div class="flashcard-area">
+        <div>點擊白色卡片翻面查看英文解釋與例句</div>
+        <div class="flashcard" id="flashcard" onclick="this.classList.toggle('flipped')">
+            <div class="card-inner">
+                <div class="card-front">
+                    <div id="fcWord" style="font-size:3rem; font-weight:bold;">等待資料</div>
+                    <div id="fcPinyin" style="font-size:1.3rem; color:#2563eb; font-weight:bold;">請完成上方步驟 1 與 2</div>
+                </div>
+                <div class="card-back">
+                    <div id="fcEn" style="font-size:1.25rem; font-weight:bold; color:#b45309;">English Meaning</div>
+                    <div id="fcDef" style="margin:6px 0; font-weight:bold;">白話解釋</div>
+                    <div id="fcEx" style="font-size:0.95rem; background:white; padding:6px 12px; border-radius:6px; width:100%; box-sizing:border-box;">例句</div>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+            <button class="ctrl-btn" onclick="prevCard()">⬅ 上一個</button>
+            <span id="counter" style="align-self:center; font-weight:bold;">0 / 0</span>
+            <button class="ctrl-btn" onclick="nextCard()">下一個 ➡</button>
+            <button class="ctrl-btn" style="background:#fbbf24; color:#0f172a;" onclick="speakCurrent()">🔊 聽發音</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let cards = [];
+let idx = 0;
+
+function updateAutoPrompt() {
+    const words = document.getElementById('onlyWords').value.trim() || '（請在上方輸入您要教的單詞）';
+    document.getElementById('autoPrompt').value =
+`你是一位專業的華語教師（TCSL）。請幫我為以下單詞自動生成「漢語拼音、英文解釋、初級白話解釋（避免超綱詞）、實用生活例句」。
+
+【老師輸入的單詞】
+${words}
+
+【請嚴格按照以下格式輸出，不要加多餘廢話，每行一個單詞】
+單詞 | 漢語拼音 | 英文解釋 | 初級白話解釋 | 例句`;
+}
+
+function copyAutoPrompt() {
+    navigator.clipboard.writeText(document.getElementById('autoPrompt').value).then(() => {
+        alert('已複製！請貼給 ChatGPT 或 Gemini，再把 AI 回答的結果貼到「步驟 2」的框框裡！');
+    });
+}
+
+function loadDemo() {
+    document.getElementById('onlyWords').value = '咖啡、旅遊、方便';
+    updateAutoPrompt();
+    document.getElementById('aiResult').value =
+`咖啡 | kāfēi | coffee | 一種提神的飲料 | 我每天早上喝一杯咖啡。
+旅遊 | lǚyóu | to travel | 去別的地方玩 | 他計畫今年去臺灣旅遊。
+方便 | fāngbiàn | convenient | 做事情很輕鬆簡單 | 搭捷運去學校非常方便。`;
+    buildCards();
+}
+
+function buildCards() {
+    const raw = document.getElementById('aiResult').value.trim();
+    if (!raw) { alert('請先在步驟 2 貼上 AI 生成的內容！'); return; }
+    cards = raw.split('\n').filter(l => l.includes('|')).map(line => {
+        const p = line.split('|').map(s => s.trim());
+        return { word: p[0], pinyin: p[1], en: p[2], def: p[3], ex: p[4] };
+    });
+    idx = 0;
+    renderCard();
+}
+
+function renderCard() {
+    if (!cards.length) return;
+    document.getElementById('flashcard').classList.remove('flipped');
+    const c = cards[idx];
+    document.getElementById('fcWord').textContent = c.word || '';
+    document.getElementById('fcPinyin').textContent = c.pinyin || '';
+    document.getElementById('fcEn').textContent = c.en || '';
+    document.getElementById('fcDef').textContent = c.def || '';
+    document.getElementById('fcEx').textContent = c.ex || '';
+    document.getElementById('counter').textContent = `${idx + 1} / ${cards.length}`;
+}
+
+function nextCard() { if (!cards.length) return; idx = (idx + 1) % cards.length; renderCard(); }
+function prevCard() { if (!cards.length) return; idx = (idx - 1 + cards.length) % cards.length; renderCard(); }
+function speakCurrent() {
+    if (cards[idx] && 'speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(cards[idx].word + '。' + (cards[idx].ex || ''));
+        u.lang = 'zh-TW';
+        window.speechSynthesis.speak(u);
+    }
+}
+updateAutoPrompt();
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 3：輸入單詞即生成｜生詞示意圖／影片 Prompt</title>
+    <style>
+        :root { --primary: #e11d48; --bg: #fff1f2; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ffe4e6; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .back-btn:hover { background: var(--primary); color: white; }
+        .step-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+        .step-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-right: 8px; }
+        label { display: block; font-weight: bold; margin: 10px 0 6px 0; color: #334155; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; font-family: inherit; box-sizing: border-box; }
+        .btn-row { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button.main-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        button.sub-btn { background: #0284c7; color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">🎨 工具 3：只輸入單詞 → 自動生成教學繪圖／短片 Prompt</h1>
+            <span style="color:#64748b; font-size:0.9rem;">不用煩惱英文畫面怎麼寫，輸入單詞立即產生 Midjourney / Sora 專用提示詞</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <div class="step-box">
+        <div><span class="step-badge">步驟 1</span><strong>老師只要輸入想畫成圖卡的單詞</strong></div>
+        <input type="text" id="onlyWord" placeholder="例如：幫忙、遲到、獎學金、預約" oninput="updatePrompts()">
+        <label>🎨 選擇圖卡風格：</label>
+        <select id="styleSel" onchange="updatePrompts()">
+            <option value="clean flat vector illustration, bright warm textbook style, white background">扁平向量插畫（教科書最清楚）</option>
+            <option value="3D cute clay render, soft studio lighting, minimal background">3D 可愛黏土風</option>
+            <option value="realistic photography, natural daylight, clear subject">生活寫實照片</option>
+        </select>
+    </div>
+
+    <div class="step-box" style="border-color:#fecdd3; background:#fff1f2;">
+        <div><span class="step-badge">步驟 2</span><strong>直接複製以下英文提示詞（貼給繪圖 AI 或影片 AI）</strong></div>
+        <label>🖼️ 圖片生成 Prompt（Midjourney / DALL-E 3 / Imagen）：</label>
+        <textarea id="imgOut" readonly rows="4" style="background:white;"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" onclick="copyId('imgOut', '繪圖提示詞已複製！')">📋 一鍵複製繪圖 Prompt</button>
+        </div>
+
+        <label style="margin-top:16px;">🎥 教學短片 Prompt（Sora / Runway / Veo）：</label>
+        <textarea id="vidOut" readonly rows="4" style="background:white;"></textarea>
+        <div class="btn-row">
+            <button class="sub-btn" onclick="copyId('vidOut', '短片提示詞已複製！')">📋 一鍵複製短片 Prompt</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function updatePrompts() {
+    const w = document.getElementById('onlyWord').value.trim() || '[請輸入單詞]';
+    const s = document.getElementById('styleSel').value;
+    document.getElementById('imgOut').value =
+        `Educational Mandarin flashcard illustration visually depicting the word "${w}". Show a clear, unambiguous everyday scene with expressive body language so beginner learners instantly understand the meaning. Style: ${s}. Centered composition, strictly NO text, NO Chinese characters, NO watermark --ar 16:9`;
+    document.getElementById('vidOut').value =
+        `A 5-second clear educational video clip illustrating the Mandarin vocabulary "${w}". Smooth natural action showing the meaning clearly in a bright everyday setting. Steady medium shot, ${s.split(',')[0]}, no subtitles, no on-screen text.`;
+}
+function copyId(id, msg) { navigator.clipboard.writeText(document.getElementById(id).value).then(() => alert(msg)); }
+updatePrompts();
+</script>
+</body>
+</html>

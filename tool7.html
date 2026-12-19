@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 7：輸入單詞即生成｜對話克漏字填空測驗</title>
+    <style>
+        :root { --primary: #0d9488; --bg: #f0fdfa; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.7; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ccfbf1; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .step-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+        .step-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-right: 8px; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; font-family: inherit; box-sizing: border-box; margin-top: 8px; }
+        .btn-row { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button.main-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .cloze-area { background: white; border: 2px solid #99f6e4; border-radius: 12px; padding: 22px; font-size: 1.1rem; }
+        input.blank-inp { width: 110px; display: inline-block; padding: 4px 8px; margin: 0 4px; border: 2px solid #0d9488; text-align: center; font-weight: bold; }
+        input.blank-inp.ok { background: #dcfce7; border-color: #16a34a; color: #166534; }
+        input.blank-inp.err { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">📝 工具 7：只輸入單詞 → 自動生成對話克漏字填空</h1>
+            <span style="color:#64748b; font-size:0.9rem;">輸入單詞自動生成短文 Prompt，貼回含 [中括號] 的文本即變互動批改填空題</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <div class="step-box">
+        <div><span class="step-badge">步驟 1</span><strong>輸入要考的單詞</strong></div>
+        <input type="text" id="onlyWords" placeholder="例如：咖啡、方便、旅遊、計畫" oninput="updatePrompt()">
+        <textarea id="autoPrompt" readonly rows="5" style="background:white; font-size:0.92rem;"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" onclick="navigator.clipboard.writeText(document.getElementById('autoPrompt').value).then(() => alert('已複製！'))">📋 一鍵複製提示詞去給 AI</button>
+        </div>
+    </div>
+
+    <div class="step-box" style="border-color:#86efac; background:#f0fdf4;">
+        <div><span class="step-badge" style="background:#059669;">步驟 2</span><strong>貼回 AI 結果（用 [中括號] 包住答案），秒變填空測驗！</strong></div>
+        <textarea id="aiResult" rows="3" style="background:white;" placeholder="例如：我[計畫]週末去臺南[旅遊]，搭高鐵很[方便]。"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" style="background:#059669;" onclick="buildCloze()">✨ 秒變互動填空測驗</button>
+            <button class="main-btn" style="background:#64748b;" onclick="loadDemo()">💡 試玩範例</button>
+        </div>
+    </div>
+
+    <div class="cloze-area" id="clozeArea">請完成步驟 2 或點擊「試玩範例」</div>
+    <div id="gradeMsg" style="margin-top:12px; font-weight:bold; font-size:1.05rem;"></div>
+</div>
+<script>
+function updatePrompt() {
+    const w = document.getElementById('onlyWords').value.trim() || '（請輸入單詞）';
+    document.getElementById('autoPrompt').value =
+`請用以下單詞【${w}】寫一段 3～4 句的初級華語生活短文或對話，並把這些目標單詞用英文中括號 [單詞] 包起來（當作填空題答案）。`;
+}
+function loadDemo() {
+    document.getElementById('aiResult').value = '我[計畫]下個月去臺南[旅遊]，因為搭高鐵非常[方便]，到了那裡還要喝一杯好喝的[咖啡]。';
+    buildCloze();
+}
+function buildCloze() {
+    const raw = document.getElementById('aiResult').value.trim();
+    if (!raw.includes('[')) { alert('請確認文本中有使用 [單詞] 標記答案！'); return; }
+    const html = raw.replace(/\[([^\]]+)\]/g, (_, ans) => `<input type="text" class="blank-inp" data-ans="${ans.trim()}" placeholder="請輸入">`);
+    document.getElementById('clozeArea').innerHTML = html + `<div style="margin-top:16px;"><button class="main-btn" onclick="grade()">✅ 一鍵批改答案</button></div>`;
+    document.getElementById('gradeMsg').textContent = '';
+}
+function grade() {
+    const inps = document.querySelectorAll('.blank-inp');
+    let ok = 0;
+    inps.forEach(inp => {
+        inp.classList.remove('ok', 'err');
+        if (inp.value.trim() === inp.dataset.ans) { inp.classList.add('ok'); ok++; }
+        else inp.classList.add('err');
+    });
+    const m = document.getElementById('gradeMsg');
+    m.style.color = ok === inps.length ? '#166534' : '#991b1b';
+    m.textContent = ok === inps.length ? `🎉 全部 ${inps.length} 格全對！` : `💡 答對 ${ok} / ${inps.length} 格，紅色框請再修正喔！`;
+}
+updatePrompt();
+</script>
+</body>
+</html>

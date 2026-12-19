@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工具 2：輸入語法即生成｜語法解析與句型重組器</title>
+    <style>
+        :root { --primary: #7c3aed; --bg: #f5f3ff; --card: #ffffff; --text: #1e293b; }
+        body { font-family: "Microsoft JhengHei", sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.6; }
+        .container { max-width: 960px; margin: 0 auto; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ede9fe; padding-bottom: 15px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { text-decoration: none; color: var(--primary); font-weight: bold; padding: 8px 16px; border: 2px solid var(--primary); border-radius: 8px; }
+        .back-btn:hover { background: var(--primary); color: white; }
+
+        .step-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+        .step-badge { background: var(--primary); color: white; padding: 3px 10px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; margin-right: 8px; }
+        label { display: block; font-weight: bold; margin: 10px 0 6px 0; color: #334155; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; font-family: inherit; box-sizing: border-box; }
+        .btn-row { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+        button.main-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 0.98rem; cursor: pointer; }
+        button.sub-btn { background: #059669; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+
+        .scramble-stage { background: #fffbeb; border: 2px solid #fde68a; border-radius: 14px; padding: 24px; margin-top: 20px; }
+        .slot-box { min-height: 54px; background: white; border: 2px dashed #f59e0b; border-radius: 10px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+        .pool-box { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 15px; }
+        .tile { background: #1e293b; color: white; padding: 9px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; user-select: none; font-size: 1.05rem; }
+        .tile.used { opacity: 0.25; pointer-events: none; }
+        .tile.in-slot { background: #059669; }
+        .fb { margin-top: 12px; font-weight: bold; font-size: 1.02rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1 style="margin:0; font-size:1.45rem;">🧩 工具 2：只輸入語法/單詞 → 自動生成重組練習</h1>
+            <span style="color:#64748b; font-size:0.9rem;">老師只需輸入目標語法或單詞，自動組好 AI 提示詞，貼回即變點擊句型重組</span>
+        </div>
+        <a href="index.html" class="back-btn">← 返回首頁</a>
+    </div>
+
+    <div class="step-box">
+        <div><span class="step-badge">步驟 1</span><strong>老師輸入想教的語法點或單詞</strong></div>
+        <input type="text" id="onlyGrammar" placeholder="例如：一邊……一邊……、是……的、把字句" oninput="updatePrompt()">
+        <label>🤖 自動組好的 AI 提示詞（複製貼給 AI，產出切分好的句型重組題）：</label>
+        <textarea id="autoPrompt" readonly rows="5" style="background:white; font-size:0.92rem;"></textarea>
+        <div class="btn-row">
+            <button class="main-btn" onclick="copyPrompt()">📋 一鍵複製提示詞去給 AI</button>
+        </div>
+    </div>
+
+    <div class="step-box" style="border-color:#86efac; background:#f0fdf4;">
+        <div><span class="step-badge" style="background:#059669;">步驟 2</span><strong>把 AI 生成的結果貼在這裡，秒變點擊重組遊戲！</strong></div>
+        <textarea id="aiResult" rows="3" style="margin-top:10px; background:white;" placeholder="格式：語法重點或提示 | 詞塊1 / 詞塊2 / 詞塊3 / 詞塊4"></textarea>
+        <div class="btn-row">
+            <button class="sub-btn" onclick="buildScramble()">✨ 秒變句型重組遊戲</button>
+            <button class="sub-btn" style="background:#64748b;" onclick="loadDemo()">💡 試玩範例</button>
+        </div>
+    </div>
+
+    <div class="scramble-stage">
+        <h3 style="margin-top:0; color:#92400e;">🏗️ 學生互動重組區</h3>
+        <p id="stageHint" style="color:#78350f; font-weight:bold;">請完成上方步驟 1 與 2，或點擊「試玩範例」</p>
+        <div class="slot-box" id="slotBox"></div>
+        <div class="pool-box" id="poolBox"></div>
+        <div class="btn-row">
+            <button class="main-btn" style="background:#059669;" onclick="checkAns()">✅ 檢查語序</button>
+            <button class="main-btn" style="background:#64748b;" onclick="buildScramble()">🔄 重新打亂</button>
+            <button class="main-btn" style="background:#0284c7;" onclick="speakAns()">🔊 聽正確發音</button>
+        </div>
+        <div class="fb" id="fb"></div>
+    </div>
+</div>
+
+<script>
+let correctStr = '', tiles = [], picked = [];
+
+function updatePrompt() {
+    const g = document.getElementById('onlyGrammar').value.trim() || '（請輸入語法點或單詞）';
+    document.getElementById('autoPrompt').value =
+`你是一位專業的華語教師（TCSL）。請針對【${g}】設計 1 句實用的初級例句，並幫我切分成適合「句型重組練習」的詞塊。
+
+【請嚴格按照以下格式輸出，不要加多餘廢話】
+語法重點與中文提示 | 詞塊1 / 詞塊2 / 詞塊3 / 詞塊4 / 詞塊5`;
+}
+
+function copyPrompt() {
+    navigator.clipboard.writeText(document.getElementById('autoPrompt').value).then(() => {
+        alert('已複製！請貼給 AI，再把結果貼到步驟 2！');
+    });
+}
+
+function loadDemo() {
+    document.getElementById('onlyGrammar').value = '一邊……一邊……';
+    updatePrompt();
+    document.getElementById('aiResult').value = '提示：兩個動作同時進行（使用 一邊……一邊……） | 他 / 一邊 / 聽音樂， / 一邊 / 寫功課。';
+    buildScramble();
+}
+
+function buildScramble() {
+    const raw = document.getElementById('aiResult').value.trim();
+    if (!raw.includes('|')) { alert('請先在步驟 2 貼上包含 | 的 AI 結果！'); return; }
+    const [hint, sentPart] = raw.split('|').map(s => s.trim());
+    tiles = sentPart.split('/').map(s => s.trim()).filter(Boolean);
+    correctStr = tiles.join('');
+    picked = [];
+    document.getElementById('stageHint').textContent = hint;
+    document.getElementById('fb').textContent = '';
+
+    const pool = document.getElementById('poolBox'), slot = document.getElementById('slotBox');
+    pool.innerHTML = ''; slot.innerHTML = '';
+    tiles.map((t, id) => ({ text: t, id })).sort(() => Math.random() - 0.5).forEach(item => {
+        const el = document.createElement('span');
+        el.className = 'tile'; el.textContent = item.text; el.id = 'p-' + item.id;
+        el.onclick = () => {
+            if (picked.find(x => x.id === item.id)) return;
+            picked.push(item); el.classList.add('used'); renderSlot();
+        };
+        pool.appendChild(el);
+    });
+}
+
+function renderSlot() {
+    const slot = document.getElementById('slotBox'); slot.innerHTML = '';
+    picked.forEach(item => {
+        const el = document.createElement('span');
+        el.className = 'tile in-slot'; el.textContent = item.text;
+        el.onclick = () => {
+            picked = picked.filter(x => x.id !== item.id);
+            document.getElementById('p-' + item.id).classList.remove('used');
+            renderSlot();
+        };
+        slot.appendChild(el);
+    });
+}
+
+function checkAns() {
+    const u = picked.map(x => x.text).join('');
+    const fb = document.getElementById('fb');
+    if (u === correctStr) { fb.style.color = '#166534'; fb.textContent = `🎉 完全正確！「${correctStr}」`; }
+    else { fb.style.color = '#991b1b'; fb.textContent = `❌ 再調整一下！目前：「${u || '空白'}」`; }
+}
+
+function speakAns() {
+    if (correctStr && 'speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(correctStr); u.lang = 'zh-TW'; window.speechSynthesis.speak(u);
+    }
+}
+updatePrompt();
+</script>
+</body>
+</html>
